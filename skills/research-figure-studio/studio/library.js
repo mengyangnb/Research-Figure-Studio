@@ -180,7 +180,11 @@ function materialsPanel(start=""){
  };
  input.oninput=render;
  input.onkeydown=e=>{
-   if(e.key==="Enter"&&!e.isComposing&&results.childElementCount===1)results.querySelector("button")?.click()
+   if(e.key!=="Enter"||e.isComposing||results.childElementCount!==1)return;
+   // Closing the picker returns focus to its opener. Consume this keystroke here.
+   e.preventDefault();
+   e.stopPropagation();
+   results.querySelector("button")?.click()
  };
  render();input.focus();input.select()
 }

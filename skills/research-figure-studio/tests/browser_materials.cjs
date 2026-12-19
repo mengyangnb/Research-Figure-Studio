@@ -17,6 +17,15 @@ async function test(){
      await tab.waitForSelector("body[data-fonts=ready]");
      return tab
    };
+   // A toolbar click leaves the button focused when the modal closes.
+   // Consuming Enter must not activate it a second time.
+   const direct=await open("start.html");
+   await direct.click("#library");
+   await direct.fill("#kitSearch","funnel");
+   await direct.press("#kitSearch","Enter");
+   assert.equal(await direct.locator("dialog[open]").count(),0,"Enter reopened the component picker");
+   assert.deepEqual(await direct.evaluate(()=>D.nodes.map(o=>o.libraryType)),["funnel"]);
+   await direct.close();
    const p=await open("start.html","#page=52");
    const count=async(n)=>assert.equal(await p.locator(".kit").count(),n);
    await count(11);
