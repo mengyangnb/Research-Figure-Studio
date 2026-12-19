@@ -1,0 +1,320 @@
+[
+ {
+  "page": 1,
+  "title": "卷积神经网络",
+  "tags": "CNN LeNet",
+  "guide": "用层数、空间大小和分组表示特征变化，保留一个取样窗口。"
+ },
+ {
+  "page": 2,
+  "title": "选择性卷积核",
+  "tags": "Selective Kernel Convolution SKNet",
+  "guide": "显示两路核大小，权重放在各自返回分支旁。"
+ },
+ {
+  "page": 3,
+  "title": "卷积窗口",
+  "tags": "Convolution filter feature map",
+  "guide": "对齐输入窗口与输出单元，分清索引与张量大小。"
+ },
+ {
+  "page": 4,
+  "title": "卷积网络的层级",
+  "tags": "AlexNet CNN 逐层卷积",
+  "guide": "查看卷积体的尺度变化、核位置和全连接层的衔接。"
+ },
+ {
+  "page": 5,
+  "title": "通道内部切片",
+  "tags": "CNN channels convolution",
+  "guide": "用剖面表现通道变化，让前后轴向一致。"
+ },
+ {
+  "page": 6,
+  "title": "通道分流与堆叠",
+  "tags": "split merge channel stacks",
+  "guide": "相同的切片颜色贯穿分流和重新叠放。"
+ },
+ {
+  "page": 7,
+  "title": "通道注意力的插入位置",
+  "tags": "SENet channel group",
+  "guide": "借用不同宽度的层来区分子模块，不把例图尺寸当作参数。"
+ },
+ {
+  "page": 8,
+  "title": "多通道层级",
+  "tags": "SENet feature volume",
+  "guide": "用前后截面强调聚合范围，按本稿重新分配通道颜色。"
+ },
+ {
+  "page": 9,
+  "title": "池化与反池化",
+  "tags": "pooling unpooling indices",
+  "guide": "留下最大位置的索引，追踪它被还原到哪一格。"
+ },
+ {
+  "page": 10,
+  "title": "卷积与转置卷积",
+  "tags": "transposed convolution stride",
+  "guide": "区分窗口收集和单个位置向外分配。按真实步长重算覆盖。"
+ },
+ {
+  "page": 11,
+  "title": "随机失活",
+  "tags": "dropout",
+  "guide": "用一致的节点站位显示训练期失活，删除相应连接。"
+ },
+ {
+  "page": 12,
+  "title": "全连接网络",
+  "tags": "FC fully connected",
+  "guide": "对齐层内节点，给偏置、输入和隐藏层独立标识。"
+ },
+ {
+  "page": 13,
+  "title": "多层感知机",
+  "tags": "MLP Softmax perceptron",
+  "guide": "仅对决定方法差异的神经元展开加权与激活。"
+ },
+ {
+  "page": 14,
+  "title": "编码与解码",
+  "tags": "U-Net UNet",
+  "guide": "将相同分辨率两端对齐，跳连直接落在接收层。"
+ },
+ {
+  "page": 15,
+  "title": "循环神经网络",
+  "tags": "RNN unfold",
+  "guide": "在单步回路与时间展开之间保持权重共享含义。"
+ },
+ {
+  "page": 16,
+  "title": "空洞卷积",
+  "tags": "dilated convolution atrous",
+  "guide": "固定采样数量，扩大间距，分开覆盖范围与实际读点。"
+ },
+ {
+  "page": 17,
+  "title": "深度可分离卷积",
+  "tags": "depthwise pointwise convolution",
+  "guide": "先沿通道分开画，再明确哪一步混合通道。"
+ },
+ {
+  "page": 18,
+  "title": "决策树与集成",
+  "tags": "decision tree random forest",
+  "guide": "叶节点只在最终投票或平均处汇合。"
+ },
+ {
+  "page": 19,
+  "title": "分类边界",
+  "tags": "support vector machine SVM kernel",
+  "guide": "用点形区分类别，用实线和虚线区分边界与间隔。"
+ },
+ {
+  "page": 20,
+  "title": "状态空间模型",
+  "tags": "Mamba SSM gated MLP",
+  "guide": "并排比较状态算子和门控分支，标明输入投影与相乘点。"
+ },
+ {
+  "page": 21,
+  "title": "可变形卷积",
+  "tags": "dynamic snake deformable convolution",
+  "guide": "共用相同网格，逐个对照采样位置和方向。"
+ },
+ {
+  "page": 22,
+  "title": "普通网络与残差网络",
+  "tags": "VGG ResNet residual",
+  "guide": "用对应的层级高度比较结构，突出短路落点。"
+ },
+ {
+  "page": 23,
+  "title": "残差块",
+  "tags": "residual block bottleneck skip",
+  "guide": "保留恒等支路及相加点，投影存在时单独标明。"
+ },
+ {
+  "page": 24,
+  "title": "通道和空间注意力",
+  "tags": "CBAM",
+  "guide": "用通道向量与二维掩膜区分两种注意力。"
+ },
+ {
+  "page": 25,
+  "title": "通道压缩与激励",
+  "tags": "Squeeze Excitation SE block",
+  "guide": "区分原特征路径和生成权重的路径，在乘法处汇合。"
+ },
+ {
+  "page": 26,
+  "title": "编码器和解码器",
+  "tags": "Transformer multi-head attention",
+  "guide": "展示标准子层的重复次数、交叉输入与掩码所在处。"
+ },
+ {
+  "page": 27,
+  "title": "移位窗口",
+  "tags": "Swin Transformer W-MSA",
+  "guide": "保留窗口分界与交替机制，减少重复堆叠。"
+ },
+ {
+  "page": 28,
+  "title": "图像块编码",
+  "tags": "ViT Vision Transformer patch embedding",
+  "guide": "展示切块次序、投影和额外标记的位置。"
+ },
+ {
+  "page": 29,
+  "title": "位置感知变换",
+  "tags": "location sensing transformer LST",
+  "guide": "二维区域变成序列后，保留恢复到空间位置的依据。"
+ },
+ {
+  "page": 30,
+  "title": "缩放点积与多头注意力",
+  "tags": "dot product multi head attention Q K V",
+  "guide": "按正文确认查询、键、值的来源，拼接与投影分开。"
+ },
+ {
+  "page": 31,
+  "title": "空洞空间金字塔",
+  "tags": "ASPP atrous pyramid",
+  "guide": "各尺度使用同一坐标中心，标明空洞率如何变化。"
+ },
+ {
+  "page": 32,
+  "title": "多尺度预测",
+  "tags": "feature pyramid FPN multiscale",
+  "guide": "对齐各层的侧向融合与对应预测，局部放大一次就够。"
+ },
+ {
+  "page": 33,
+  "title": "嵌套跳连",
+  "tags": "UNet++ U-Net++ skip",
+  "guide": "同分辨率排在同一行，缩短嵌套路径的折返。"
+ },
+ {
+  "page": 34,
+  "title": "检测网络",
+  "tags": "YOLOv5s detection neck head",
+  "guide": "主干、特征融合和多尺度预测沿同一方向阅读。"
+ },
+ {
+  "page": 35,
+  "title": "双向对抗生成",
+  "tags": "BiGAN encoder discriminator",
+  "guide": "两组联合样本先配对，再一起送给判别器。"
+ },
+ {
+  "page": 36,
+  "title": "生成与判别",
+  "tags": "GAN generator latent space",
+  "guide": "真实与生成样本进入同一判别函数，另标训练目标。"
+ },
+ {
+  "page": 37,
+  "title": "动态图卷积",
+  "tags": "MDGCN graph fusion",
+  "guide": "保留节点位置，突出边关系改变与时间聚合。"
+ },
+ {
+  "page": 38,
+  "title": "长短期时序",
+  "tags": "LSTNet time series autoregressive",
+  "guide": "展示同一时间轴上跨度不同的窗口和预测端汇合。"
+ },
+ {
+  "page": 39,
+  "title": "时空图关联",
+  "tags": "STGSA spatial temporal dependencies",
+  "guide": "相邻帧中的同一节点位置保持可追踪，局部与长程边分开。"
+ },
+ {
+  "page": 40,
+  "title": "带门控的跳连",
+  "tags": "Attention U-Net gate",
+  "guide": "指出控制信号来自哪一层，掩码加在哪条跳连上。"
+ },
+ {
+  "page": 41,
+  "title": "长短期记忆单元",
+  "tags": "LSTM hidden cell state",
+  "guide": "在时间展开中只拆开一个代表性门控单元。"
+ },
+ {
+  "page": 42,
+  "title": "双向特征拼接",
+  "tags": "BiLSTM bidirectional concat",
+  "guide": "反向隐藏状态方向相反，输出在同一时间步对齐。"
+ },
+ {
+  "page": 43,
+  "title": "双向递归状态",
+  "tags": "bidirectional LSTM forward backward",
+  "guide": "每一列表示一个时刻，每一行对应一个方向。"
+ },
+ {
+  "page": 44,
+  "title": "稠密伪标签",
+  "tags": "DPL teacher student EMA",
+  "guide": "把参数更新与样本传播分开，标明监督来自哪一个输出。"
+ },
+ {
+  "page": 45,
+  "title": "图文联合表征",
+  "tags": "DALL-E 2 CLIP prior decoder",
+  "guide": "对齐同一对图文表示，区分对比目标与生成分支。"
+ },
+ {
+  "page": 46,
+  "title": "潜空间扩散",
+  "tags": "LDM latent diffusion denoising",
+  "guide": "明确像素域与潜空间的边界，条件信号落到对应层。"
+ },
+ {
+  "page": 47,
+  "title": "动态记忆库",
+  "tags": "QDMN quality memory bank video",
+  "guide": "记忆读写与选帧更新分开表示，防止混淆先后。"
+ },
+ {
+  "page": 48,
+  "title": "视觉置换建模",
+  "tags": "Vision Permutator patch embeddings",
+  "guide": "主干保留顺序，局部拆出一次代表性置换。"
+ },
+ {
+  "page": 49,
+  "title": "空间分组增强",
+  "tags": "SGE spatial group enhance",
+  "guide": "分组特征、空间响应和重标定保持同一观察方向。"
+ },
+ {
+  "page": 50,
+  "title": "循环卷积",
+  "tags": "global circular convolution",
+  "guide": "用首尾相邻的窗口解释一维位置如何卷绕。"
+ },
+ {
+  "page": 51,
+  "title": "连线、算符与融合",
+  "tags": "operators tensor connectors fusion",
+  "guide": "从算符和少量代表性连接开始，图例给出本稿语义。"
+ },
+ {
+  "page": 52,
+  "title": "特征体、网格与图",
+  "tags": "tensor cube tiles graph attention",
+  "guide": "选择能表示维数的平面、体块或点边，保持透视方向统一。"
+ },
+ {
+  "page": 53,
+  "title": "八组色卡",
+  "tags": "palette colour color swatches",
+  "guide": "46 个色块，深灰褐色在两组中复用。色卡不代表实验数据的色标。"
+ }
+]

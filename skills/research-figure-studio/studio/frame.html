@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>框架图编辑器</title>
+<style>/*{STYLE}*/</style>
+</head>
+<body>
+<header>
+ <div class="lockup"><div class="brand" aria-hidden="true"><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="12" width="7" height="7" rx="1.45"/><rect x="19.5" y="4" width="7" height="7" rx="1.45"/><rect x="19.5" y="20" width="7" height="7" rx="1.45"/><path d="M10.5 15.5h4.5m4.5-8h-2a2.5 2.5 0 0 0-2.5 2.5v11a2.5 2.5 0 0 0 2.5 2.5h2"/></svg></div>
+ <strong>框架图编辑器</strong></div>
+ <span class="rule hideNarrow"></span>
+ <button id="openProject" data-act="openProject" title="打开编辑版或切换示例" data-icon="FolderOpen"></button>
+ <div class="namewrap"><input id="docname" aria-label="文件名" maxlength="72" spellcheck="false"><span class="ico" data-icon="Pencil"></span></div>
+ <div id="saved" class="saved" aria-live="polite"></div>
+ <div class="push"></div>
+ <div class="bar history"><button data-act="undo" id="undo" title="撤销 ⌘ Z" data-icon="Undo2"></button><button data-act="redo" id="redo" title="重做 ⇧ ⌘ Z" data-icon="Redo2"></button></div>
+ <span class="rule"></span>
+ <button data-act="save" class="outline" id="save" title="另存可继续编辑的 HTML 文件 · ⌘ S" data-icon="Save">保存编辑版</button>
+ <div class="exports" aria-label="导出">
+   <button id="py" data-act="py" title="导出可独立运行的 Python 源码">.py</button>
+   <button id="svg" data-act="svg" title="导出保留文字和图层的 SVG">SVG</button>
+   <button id="pdf" data-act="pdf" title="导出印刷尺寸的矢量 PDF" data-icon="Download">PDF</button>
+ </div>
+</header>
+<div id="main">
+ <section id="work">
+  <div class="tools bar">
+    <button data-act="layers" id="layers" data-icon="PanelLeft" title="显示或收起图层 L">图层</button>
+    <span class="rule"></span>
+    <button data-mode="select" id="select" title="选择与移动 V" class="on" data-icon="MousePointer2"></button>
+    <button data-mode="hand" id="hand" title="平移画布 H 或按住空格" data-icon="Hand"></button>
+    <span class="rule"></span>
+    <button data-mode="label" data-icon="Type" title="在画布上添加文字 T">文字</button>
+    <button data-mode="rect" data-icon="RectangleHorizontal" title="添加矩形 R">矩形</button>
+    <button data-mode="grid" data-icon="Grid3X3" title="添加特征矩阵 G">矩阵</button>
+    <button data-mode="link" data-icon="MoveUpRight" title="选择两个对象建立连接 A">连线</button>
+    <button data-act="picture" data-icon="Image" title="插入本地 PNG 或 JPEG 原图">图片</button>
+    <span class="rule"></span>
+    <button data-act="library" id="library" data-icon="LayoutGrid" title="科研组件库">组件</button>
+    <button data-act="arrange" id="arrange" data-icon="Group" title="编组、局部重排与智能缩放">选区设计</button>
+    <button data-act="publish" id="publish" data-icon="PanelsTopLeft" title="单栏和双栏排版">投稿排版</button>
+    <div class="push"></div>
+    <button data-act="compare" id="compare" title="切换原稿与当前图" data-icon="Columns2">对照原稿</button>
+    <button data-act="help" data-icon="CircleHelp" title="查看快捷键与操作说明"></button>
+  </div>
+  <div id="area">
+   <div id="drawer" hidden>
+    <div class="row"><h3>图层</h3><span class="muted" id="count"></span><div class="push"></div><button data-act="layers" data-icon="X" title="关闭图层"></button></div>
+    <div class="search"><span data-icon="Search"></span><input id="search" placeholder="查找文字或对象" aria-label="搜索图层"></div>
+    <section id="layerlist"></section>
+   </div>
+   <div id="stage" tabindex="0" aria-label="框架图画布">
+    <div id="desk">
+     <div id="paper">
+       <span id="paperCaption"></span>
+       <span id="paperSize"></span>
+       <svg id="art" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" stroke-linejoin="round" aria-label="可编辑矢量图"></svg>
+       <svg id="guides" xmlns="http://www.w3.org/2000/svg"></svg>
+       <textarea id="inline" rows="1" aria-label="双击修改文字" hidden spellcheck="false" autocomplete="off" wrap="off"></textarea>
+     </div>
+    </div>
+    <div id="overlayNote" hidden>原稿预览 · 再点一次返回编辑</div>
+   </div>
+  </div>
+  <section id="assistant" aria-label="选区自然语言编辑">
+   <div id="aiBox">
+    <div id="aiActions" class="bar">
+     <button id="aiScope" data-act="scopeInfo" title="查看本次会发送的对象信息" data-icon="MousePointerSquareDashed">未选择</button>
+     <input id="aiPrompt" maxlength="1100" autocomplete="off" spellcheck="false" placeholder="告诉 Codex 怎么改选中的内容…" aria-label="输入选区修改要求">
+     <button id="aiGo" data-act="submitAI" class="primary" title="让本机 Codex 修改选区 · Enter" data-icon="ArrowRight">改图</button>
+     <button id="aiCancel" hidden data-act="cancelAI" class="outline">取消</button>
+    </div>
+    <div class="bar" id="aiMeta">
+     <button data-act="connection" id="connection" title="本机连接与隐私"><span class="light"></span><b>Codex</b><span id="connectionText">检查连接</span></button>
+     <span id="aiInfo" role="status" aria-live="polite">先在图上选择一个或多个对象。</span>
+     <div class="push"></div>
+     <button id="aiDiff" title="显示这一次实际修改的属性与前后值" data-act="diffAI" hidden>改动明细</button>
+     <button id="aiUndo" data-act="undoAI" hidden>撤销本次</button>
+     <button id="aiExamples" data-act="examplesAI" data-icon="List">指令示例</button>
+    </div>
+   </div>
+  </section>
+  <footer class="bar">
+   <button data-act="less" data-icon="Minus" aria-label="缩小" title="缩小"></button>
+   <button data-act="fit" id="zoom" title="适应窗口 0">100%</button>
+   <button data-act="more" data-icon="Plus" aria-label="放大" title="放大"></button>
+   <button data-act="fit" title="适应窗口 0" data-icon="Scan"></button>
+   <span class="rule"></span>
+   <button id="snap" class="on" data-act="snap" title="切换对齐吸附。拖动时按 Alt 暂时关闭" data-icon="Magnet">吸附</button>
+   <span id="status">双击改文字或格子 · 按住 Shift 多选</span>
+   <span class="push"></span>
+   <button data-act="check" id="checks" title="定位可能影响投稿的图面问题"></button>
+  </footer>
+ </section>
+ <aside>
+   <nav><button data-tab="props" class="active">对象</button><button data-tab="theme">全图样式</button><button data-tab="paper">正文<span id="paperWarnings" hidden></span></button><button data-tab="check">检查</button></nav>
+   <div id="properties"></div>
+ </aside>
+</div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<dialog id="dialog"><div class="row"><h2 id="dialogTitle">使用说明</h2><span class="push"></span><button data-act="dismiss" data-icon="X" title="关闭"></button></div><div id="dialogBody"></div></dialog>
+<input type="file" id="picture" accept="image/png,image/jpeg" hidden>
+<input id="loadDoc" type="file" hidden accept=".html,text/html">
+<input id="loadPaper" type="file" hidden accept=".tex,.md,.txt,text/plain">
+<noscript>请用启用 JavaScript 的浏览器打开这个离线编辑页。</noscript>
+<script id="payload" type="application/json">__STUDIO_PAYLOAD__</script>
+<script id="python" type="text/plain">/*{COREPY}*/</script>
+<script id="support" type="text/plain">/*{PY_RUNTIME}*/</script>
+<script>
+"use strict";
+const GLYPHS=/*{ICONS}*/;
+function unpack(v){return atob(v)}
+/*{COREJS}*/
+</script>
+<script>
+/*{APP}*/
+</script>
+</body>
+</html>

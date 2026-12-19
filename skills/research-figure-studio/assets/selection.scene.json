@@ -1,0 +1,23 @@
+{
+  "title":"Example of row selection and mean pooling",
+  "name":"Selected Rows",
+  "start":"pool",
+  "width":300, "height":102,
+  "colors":{"feature":"#77A5C8","selected":"#DA853A","operation":"#D4EAE5","output":"#36918B","guide":"#AC5D1A","edge":"#273F54","shade":"#D3DCE3"},
+  "sizes":{"heading":11.25,"body":9,"caption":8.5},
+  "nodes":[
+    {"id":"heading","kind":"label","x":150,"y":10,"text":"Mean Pooling over Selected Rows","bold":true,"size":"heading"},
+    {"id":"input","kind":"grid","x":34,"y":53,"w":39,"h":51,"rows":6,"cols":5,"selected":[2,5],"fill":"feature","highlight":"selected","shadow":"shade"},
+    {"id":"subset","kind":"grid","x":102,"y":53,"w":39,"h":17,"rows":2,"cols":5,"fill":"selected","shadow":"shade"},
+    {"id":"pool","kind":"rect","x":183,"y":53,"w":60,"h":32,"fill":"operation","shadow":"shade"},
+    {"id":"output","kind":"grid","x":265,"y":53,"w":39,"h":8.5,"rows":1,"cols":5,"fill":"output","shadow":"shade"},
+    {"id":"row2","kind":"link","a":"input--r2c5.e","b":"subset--r1c1.w","route":"x","stroke":"guide","gap":2,"arrow":2.8},
+    {"id":"row5","kind":"link","a":"input--r5c5.e","b":"subset--r2c1.w","route":"x","stroke":"guide","gap":2,"arrow":2.8},
+    {"id":"to_pool","kind":"link","a":"subset.e","b":"pool.w","gap":3,"stroke":"edge"},
+    {"id":"to_output","kind":"link","a":"pool.e","b":"output.w","gap":3,"stroke":"edge"},
+    {"id":"pool_label","kind":"label","parent":"pool","x":0,"y":0,"text":"Mean over\nrows","bold":true},
+    {"id":"input_name","kind":"label","parent":"input","x":0,"y":37,"text":"Inputs *F*","size":"caption"},
+    {"id":"subset_name","kind":"label","parent":"subset","x":0,"y":37,"text":"Rows 2 and 5","size":"caption"},
+    {"id":"output_name","kind":"label","parent":"output","x":0,"y":37,"text":"Mean *z*","size":"caption"}
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "title": "Selection before aggregation",
+  "canvas_px": [780, 300],
+  "width_mm": 91.722222,
+  "colors": {
+    "feature": "#8BAAC7", "paper": "#F0F5FA", "active": "#DF9051",
+    "operation": "#C0DFD9", "summary": "#458689", "shade": "#D8DFE6", "ink": "#233846"
+  },
+  "sizes_pt": {"head": 11, "body": 9, "caption": 8.5},
+  "nodes": [
+    {"id":"heading","kind":"label","at":[390,33],"text":"Selection Before Aggregation","bold":true,"size":"head"},
+    {"id":"features","kind":"grid","box":[51,90,177,240],"fill":"feature","rows":6,"cols":5,"selected":[2,5],"highlight":"active","shadow":"shade"},
+    {"id":"name","kind":"label","parent":"features","offset":[0,108],"text":"Features *F*_{i}","size":"caption"},
+    {"id":"pool","kind":"rect","box":[294,117,486,213],"fill":"operation","shadow":"shade"},
+    {"id":"verb","kind":"label","parent":"pool","offset":[0,-16.5],"text":"Pool","bold":true},
+    {"id":"what","kind":"label","parent":"pool","offset":[0,17],"text":"selected rows","size":"caption","max_w":185},
+    {"id":"result","kind":"grid","box":[603,153,729,177],"rows":1,"cols":5,"fill":"summary","shadow":"shade"},
+    {"id":"out","kind":"label","parent":"result","offset":[0,108],"text":"Summary *z*","size":"caption"}
+  ],
+  "links": [
+    {"id":"into","a":"features.e","b":"pool.w","route":"x","stroke":"ink","gap":3},
+    {"id":"outof","a":"pool.e","b":"result.w","route":"x","stroke":"ink","gap":3}
+  ]
+}

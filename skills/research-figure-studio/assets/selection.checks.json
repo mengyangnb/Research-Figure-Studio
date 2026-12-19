@@ -1,0 +1,5 @@
+[
+  {"name":"参与计算的行","ids":["subset_name"],"equation":"Rows 2 and 5","evidence":"只取第 2 行和第 5 行","note":"编号仅用于演示。"},
+  {"name":"输入符号","ids":["input_name"],"require":["Inputs F"],"evidence":"以特征 F 为输入"},
+  {"name":"均值送到输出","ids":["to_output"],"edge":["pool","output"],"directed":true,"evidence":"逐列求均值，输出向量 z"}
+]

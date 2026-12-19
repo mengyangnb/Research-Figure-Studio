@@ -1,0 +1,6 @@
+{
+  "caption": "The output vector is the column-wise mean of rows 2 and 5 of the input feature matrix.",
+  "headings": ["heading"],
+  "outputs": ["output_name"],
+  "keep": ["pool_label", "subset_name", "input_name"]
+}

@@ -1,0 +1,11 @@
+{
+  "width":241,
+  "height":102,
+  "overrides":{
+    "heading":{"x":120.5},
+    "input":{"x":26.5},
+    "subset":{"x":83.2},
+    "pool":{"x":150},
+    "output":{"x":212.8}
+  }
+}
