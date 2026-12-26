@@ -5,6 +5,10 @@ import argparse
 import base64
 import json
 import sys
+
+# Redirected Windows stdout can use a legacy codepage even for Unicode project names.
+if __name__=="__main__" and sys.platform=="win32" and hasattr(sys.stdout,"reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8",errors="backslashreplace")
 import zlib
 from build import safe_json, template
 from handoff import read_payload
