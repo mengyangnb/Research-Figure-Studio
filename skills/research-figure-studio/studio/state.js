@@ -2,7 +2,7 @@
 const $=s=>document.getElementById(s), q=(s,r=document)=>r.querySelector(s);
 const all=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const h=x=>esc(String(x??"")).replace(/'/g,"&#39;");
-const copy=x=>JSON.parse(JSON.stringify(x)), roundPt=x=>Math.round(x*1000)/1000;
+const copy=x=>JSON.parse(JSON.stringify(x)), roundPt=x=>Math.round(x*1000)/1000+0;
 const rawInput=$("payload").textContent;
 let payload=JSON.parse(rawInput);
 let resources=payload.resources,fonts=resources.faces,images=resources.pictures;
@@ -175,6 +175,8 @@ function review(){
  const conflicts=comparing?0:paperFindings().filter(x=>x.warning).length;
  $("paperWarnings").hidden=!conflicts;$("paperWarnings").textContent=conflicts||"";
  $("checks").innerHTML=icon(result.length?"TriangleAlert":"CircleCheck")+(result.length?result.length+" 处待查":"版面检查");
+ const hints=comparing?0:adviceList().length;
+ if(hints)$("checks").innerHTML+=" · "+hints+" 建议";
  $("checks").classList.toggle("warn",!!result.length)
 }
 const artCache=new Map();
@@ -265,6 +267,7 @@ function editReport(includePrior=true,baseline=original){
     }else mark(id,path)
  }
  const {nodes:old,...initial}=baseline,{nodes:now,...updated}=D;
+ for(const key of ["journal","editions"]){delete initial[key];delete updated[key]}
  fields("$document",initial,updated);
  const before=new Map(old.map(n=>[n.id,n])),after=new Map(now.map(n=>[n.id,n]));
  for(const [id,n] of after)if(before.has(id))fields(id,before.get(id),n);else mark(id,"$added");

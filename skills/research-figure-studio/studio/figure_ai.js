@@ -56,7 +56,7 @@ function connectionDetails(){
  let s='<p class="soft">'+h(linkState.note)+'</p>';
  if(livePath){
    s+=note("点“改图”后会使用这台电脑上登录的 Codex，按账号的用量规则计入额度。每次请求独立处理，不读取其他聊天。手动编辑、排版、导出都在本地完成。");
-   s+=note("发送修改要求和选中图元的简要属性。选中模块会包含关联标签，邻近模块提供几何与外观属性作参考，可在下方关闭。不会附加图片、论文全文或文件名。");
+   s+=note("发送修改要求和选中图元的简要属性。包含关联标签和已调字段名，不发送历史指令。邻近模块提供几何与外观属性作参考，可在下方关闭。不会附加图片、论文全文或文件名。");
    s+='<label class="row flush"><input type="checkbox" id="useRefs" '+(referenceOK?"checked":"")+'>允许参考周围的样式</label>';
    s+=popButton("scopeInfo","查看这次的发送内容","","MousePointerSquareDashed");
    s+=popButton("reconnect","重新检查本机登录","","RotateCw");
@@ -117,6 +117,7 @@ function selectionContext(){
    }
    let i=0;for(const [side,obj] of refs)add(obj.id,"r"+(++i),"",side)
  }
+ keepHints(items,pool);
  return {pool,direct,part,items,request:{items,prompt:$("aiPrompt").value.trim(),families:resources.families}}
 }
 function scopeDetails(){
@@ -142,7 +143,7 @@ function badPatch(message="该操作与选区不匹配。请缩小选区或把�
 function applyCodex(ctx,reply){
  const originalSelection=sel.slice(),sub=part;
  if(!reply?.edits?.length){statusAI(reply?.summary||"没有可应用的修改。","error");return}
- const before=JSON.stringify(D),initialWarnings=issues.length;
+ const before=JSON.stringify(D),initialWarnings=issues.length,priorBook=bookFields(D,editReport());
  const entries=[...ctx.pool.values()].filter(t=>!t.readonly);
  const textKeys=new Set(["text","font","ink","size","sizeDelta","bold","italic","centerLabel"]);
  const general=new Set(["fill","shadow","shadowX","shadowY","stroke","line","accent"]);
@@ -228,12 +229,32 @@ function applyCodex(ctx,reply){
    const overflow=check.notices.find(([id,type])=>type==="bounds"&&!active(id)?.hidden&&!issues.some(q=>q.id===id&&q.type==="bounds"));
    if(overflow)badPatch("「"+titleOf(active(overflow[0]))+"」将超出画布，已保留原图。请减小位移或尺寸。");
    if(JSON.stringify(D)===before){statusAI("选区已经是这一设置。");return}
-   paint();remember(before);lastAiUndo=before;paperInfo();scheduleSave();
+   const base=JSON.parse(before),delta=editReport(false,base),conflicts=guardChanges(base,D,priorBook,delta);
+   // A fresh edit can break a diagram even on an unpinned selection. Compare
+   // the same diagnostics that the composition view shows before committing.
+   const originalModel=render_model(base,fonts);
+   const beforeHard=new Set(articleMeasure(base,originalModel).hard.map(x=>JSON.stringify(x)));
+   const newHard=articleMeasure(D,check).hard.filter(t=>!beforeHard.has(JSON.stringify(t)));
+   const beforeReading=new Set(checkReading(base,originalModel));
+   const hints=checkReading(D,check).filter(v=>!beforeReading.has(v));
+   const issueName={wire:"连线经过其他对象",short:"连接过短",touch:"物件相碰",hidden:"对象被遮挡",bounds:"超出边界"};
+   for(const [id,type,other] of newHard.slice(0,6)){
+     hints.push((issueName[type]||type)+" · "+[id,other].filter(Boolean).join(" / "))
+   }
+   if(newHard.length>6)hints.push("另有 "+(newHard.length-6)+" 处。建议分步调整");
+   function accept(){
+   journalUpdate(D,delta,"选区修改");paint();remember(before);lastAiUndo=before;paperInfo();scheduleSave();
    const count=Object.keys(editReport(false,JSON.parse(before))).length;
    const mismatch=paperFindings().filter(f=>f.warning).length;
    const warning=(issues.length>initialWarnings?" · 新增 "+(issues.length-initialWarnings)+" 处排版提示":"")+(mismatch?" · 正文待核对 "+mismatch+" 处":"");
    $("aiPrompt").value="";statusAI("已更新 "+count+" 个对象 · "+short(reply.summary,58)+warning,warning?"error":"good");
    stage.focus({preventScroll:true})
+   }
+   if(conflicts.length||hints.length||base.journal?.preview){
+      const pending=D;D=base;sel=originalSelection;part=sub;paint();statusAI("待核对，画布尚未更改。");
+      decisionBox(before,pending,delta,conflicts,accept,"选区修改",hints);return
+   }
+   accept()
  }catch(e){
    D=JSON.parse(before);sel=originalSelection;part=sub;paint();throw e
  }
@@ -306,6 +327,7 @@ function safeProject(text){
 function loadIntoEditor(data){
  if(running)cancelAI();
  if(modified)saveLocal();
+ fileChecks.clear();
  payload=data;resources=data.resources;fonts=resources.faces;images=resources.pictures;
  original=data.doc;D=copy(original);
  storeId="research-figure:live:"+fingerprint(JSON.stringify(original)+location.pathname);

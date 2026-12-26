@@ -1,0 +1,209 @@
+{
+  "ref_71": {
+    "label": "同一时间轴上的分叉",
+    "tags": [
+      "trace",
+      "iterate",
+      "contrast"
+    ],
+    "lesson": "把三种采样方式放在同一纵向时间轴，节点的去留与回边直接解释差异。",
+    "watch": "时间位置固定。被选中与已结束应使用不同标记。",
+    "sha256": "ace20834958d6f95ea0eb0835d7b1eaf60f071d632f201a89545d13ecfe1b90b",
+    "recipes": [
+      "sequence",
+      "diffusion",
+      "noise"
+    ]
+  },
+  "ref_17": {
+    "label": "相同输入，不同运算次序",
+    "tags": [
+      "contrast",
+      "correspond"
+    ],
+    "lesson": "把共同起点对齐，旧路径只放必要节点，给新路径多留一列展开变换。",
+    "watch": "形状只辅助理解拼接方向，不应在无依据时暗示精确维度。",
+    "sha256": "bd7ec8ed82dbf95f53ca6d193564aaf6a209539f6d101c941519f85587e31806",
+    "recipes": [
+      "contrast",
+      "pair"
+    ]
+  },
+  "ref_215": {
+    "label": "训练与部署各走一次",
+    "tags": [
+      "contrast",
+      "correspond"
+    ],
+    "lesson": "训练上半部展示额外监督，部署用同一组形状再走一遍，侧边只解释指导关系。",
+    "watch": "训练专用条件不得在推理线路中继续出现。",
+    "sha256": "11e23627e5d77e81467d18a9203768334790770619d3c5faf891987ef2ce686c",
+    "recipes": [
+      "distill",
+      "stages"
+    ]
+  },
+  "ref_100": {
+    "label": "在失去信息处放大",
+    "tags": [
+      "intervene",
+      "route",
+      "sequence"
+    ],
+    "lesson": "总览只标出读出层，旁边把一次中间输出接到对应局部损失，样本保持同一身份。",
+    "watch": "说明哪些量是监督信号，哪些参与最终推理。",
+    "sha256": "76741f2bd75c2f3f9e403b7341ca937b2337bde4b5d6565211798fbfd8c5f29e",
+    "recipes": [
+      "reconstruct",
+      "mask"
+    ]
+  },
+  "ref_43": {
+    "label": "让实例穿过推理结构",
+    "tags": [
+      "trace",
+      "spatial"
+    ],
+    "lesson": "同一组点从输入几何、图状态、矩阵行列一直传递到答案。颜色编码的是状态变化。",
+    "watch": "局部放大要有回到主图的明确定位。",
+    "sha256": "9d548df8b0f82ca62959d758064c54fde8ca2d9d064793a7b48dfdcdd6edfe47",
+    "recipes": [
+      "graph",
+      "correspond"
+    ]
+  },
+  "ref_110": {
+    "label": "对齐相邻步",
+    "tags": [
+      "correspond",
+      "sequence"
+    ],
+    "lesson": "把相邻步同一高度的量摆齐，只在右侧展开一次重复算子。",
+    "watch": "不要把时间先后误画成模型层深。",
+    "sha256": "12f1dc8083826e28c074ca7697cb2b01ced697435168172c76be24c4fef99504",
+    "recipes": [
+      "sequence",
+      "diffusion",
+      "window"
+    ]
+  },
+  "ref_279": {
+    "label": "保留筛选先后",
+    "tags": [
+      "route",
+      "trace"
+    ],
+    "lesson": "多条表示在同一方向汇入按顺序筛选的路径，画清每轮缩小的候选集。",
+    "watch": "并列特征不等于并列决策。",
+    "sha256": "2bd8902639470c22c6fc03b1b7ce3a914026501bcf1d124cea62115d533b8afd",
+    "recipes": [
+      "selection",
+      "metric",
+      "score",
+      "calibrate"
+    ]
+  },
+  "ref_243": {
+    "label": "让读者找到检索对象",
+    "tags": [
+      "route",
+      "spatial",
+      "sequence"
+    ],
+    "lesson": "每一类片段有独特的形状，库里的记录与下方命中处复用编码。",
+    "watch": "库的写入、当前查询、取回的值需要能分别指出。",
+    "sha256": "d5dc65c4e45f434cfabca1695a1f4cffd2ca72e88e1f94f8337acf4b803a3c20",
+    "recipes": [
+      "memory",
+      "prompt"
+    ]
+  },
+  "ref_201": {
+    "label": "局部分组与外部反馈",
+    "tags": [
+      "iterate",
+      "spatial"
+    ],
+    "lesson": "模块内保留各自的对象结构，矩阵的一行与对应接收端相连，反馈绕外侧走。",
+    "watch": "统一更新和个性化分配的对象不同。",
+    "sha256": "4883922a45bb9076916e1584b59a69ae29e80fbb0855f1f1719e1c77b9857433",
+    "recipes": [
+      "mix",
+      "gate",
+      "attention"
+    ]
+  },
+  "ref_93": {
+    "label": "上方读全程，下方读一个动作",
+    "tags": [
+      "sequence",
+      "intervene"
+    ],
+    "lesson": "调节信号和主信号平行，作用点与对应局部用相同标记。",
+    "watch": "多处共享参数与结构相同须分清。",
+    "sha256": "44bcc0d789f535fe61e8340940a975b0d5565c88ac007af0451bb12e0308007a",
+    "recipes": [
+      "gate",
+      "attention"
+    ]
+  },
+  "ref_271": {
+    "label": "多个问题共享一张图",
+    "tags": [
+      "contrast",
+      "spatial"
+    ],
+    "lesson": "保持节点和边的位置不动，在任务之间只换查询标记和需要预测的部分。",
+    "watch": "共享输入结构不表示所有任务采用相同监督。",
+    "sha256": "d72ea0d306025d7f1b7134ca97b23959d66d1c11a26e3b49cd890ee4480ca680",
+    "recipes": [
+      "graph",
+      "absence",
+      "pair"
+    ]
+  },
+  "ref_114": {
+    "label": "表示粒度落实在同一空间",
+    "tags": [
+      "spatial",
+      "correspond"
+    ],
+    "lesson": "把抽象层级与对象分裂、配对或聚合的几何变化对齐，让读者看见粗细变化。",
+    "watch": "层间索引、可变项和固定项要能查证。",
+    "sha256": "fcff5959feca8cddf0eb5c43103d97a2414b3c3589ea9bd9fd4977eae7938812",
+    "recipes": [
+      "scale",
+      "conv",
+      "align"
+    ]
+  },
+  "ref_25": {
+    "label": "同一实体跨多个阶段",
+    "tags": [
+      "spatial",
+      "sequence"
+    ],
+    "lesson": "输入实体在各阶段继续出现，骨架、权重和姿态直接叠在同一个轮廓上。",
+    "watch": "只有同一实例才共用标记，示意数据不能冒充真实输出。",
+    "sha256": "f2b021078525828f99e1c9a06cc0710547d59d5e7fe516f135009a0cdd6f22cf",
+    "recipes": [
+      "align",
+      "correspond",
+      "stages"
+    ]
+  },
+  "ref_163": {
+    "label": "主图收束，局部展开",
+    "tags": [
+      "intervene",
+      "iterate"
+    ],
+    "lesson": "将重复层沿主图排列，在下方只展开一种代表单元，外层保留跳连端点。",
+    "watch": "回接不能穿过字号较小的算子。核对每一处相加与拼接。",
+    "sha256": "b73182c49c454450565e5c447c660e0d6dfaee3ec37b2c18b4cf5c1d8a5bb6eb",
+    "recipes": [
+      "residual",
+      "stages"
+    ]
+  }
+}

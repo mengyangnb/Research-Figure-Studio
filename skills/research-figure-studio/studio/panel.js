@@ -131,10 +131,10 @@ function showProps(){
  let html="", n=chosen();
  const priorKey=pane;pane=[tab,sel.join("|"),part,comparing].join(".");
  if(comparing)html=block("原稿对照",note("正在查看打开时的版本。退出后保留刚才的修改。")+elbutton("compare","Pencil","返回编辑","","primary full"));
- else if(tab==="check")html=issueList()+changesList()+block("画布概况",reviewButton()+note(`${current.nodes.length} 个对象组 · ${current.nodes.filter(n=>n.kind==="image").length} 张独立图片`)+note("导出 PDF 按实际栏宽排版。公式与文字保持矢量，真实图片使用原分辨率。"));
+ else if(tab==="check")html=issueList()+inspectorPanel()+changesList()+block("画布概况",reviewButton()+note(`${current.nodes.length} 个对象组 · ${current.nodes.filter(n=>n.kind==="image").length} 张独立图片`)+note("导出 PDF 按实际栏宽排版。公式与文字保持矢量，真实图片使用原分辨率。"));
  else if(tab==="paper")html=manuscriptPanel();
- else if(tab==="theme")html=themeSettings();
- else if(!sel.length||!n)html=block("编辑画布",note("单击选中对象，拖动即可移动。双击文字可直接输入，双击矩阵可单独改一格。")+elbutton("layers","Layers2","从图层查找","","outline full"))+block("常用操作",shortcuts().slice(0,5).join(""))+block("交付文件",note("保存编辑版可保留修改并继续编辑。顶部三个导出按钮分别生成独立 Python、SVG 和 PDF。"));
+ else if(tab==="theme")html=block("我的风格",elbutton("styles","Save","保存或套用风格","管理本地样式，不保存论文内容","outline full"))+themeSettings();
+ else if(!sel.length||!n)html=block("编辑画布",note("单击选中对象，拖动即可移动。双击文字可直接输入，双击矩阵可单独改一格。文字遮住格子时用 Alt 双击，或右击选择下层。")+elbutton("layers","Layers2","从图层查找","","outline full"))+block("常用操作",shortcuts().slice(0,5).join(""))+block("交付文件",note("保存编辑版可保留修改并继续编辑。顶部三个导出按钮分别生成独立 Python、SVG 和 PDF。"));
  else if(sel.length>1)html=multiProps();
  else{
    const g=geom(n.id), p=part?g.parts.find(i=>i.part===part):null, ov=part?(n.parts?.[part]||{}):{};
@@ -150,14 +150,17 @@ function showProps(){
      }
    }
    if(!n.locked)top+=styleControls();
-   html=block("",top);
+   html=block("",top+traceButton(n)+selectionEvidence());
    if(n.locked)html+=block("对象已锁定",note("解锁后可以移动和修改该对象。"));
    else{
     if(n.kind!=="link"){
      let s=part?field("dx","偏移 X",ov.dx||0,.25)+field("dy","偏移 Y",ov.dy||0,.25):
             field("worldX","X",g.x,.25)+field("worldY","Y",g.y,.25);
      if(!part&&n.w&&n.h)s+=field("w","宽",n.w,.5,.25,3500)+field("h","高",n.h,.5,.25,3500);
-     html+=block("位置"+(!part&&n.w?"与尺寸":""),'<div class="grid">'+s+'</div>','<small>pt</small>')
+     const lens=!part&&n.w&&n.h&&["image","vector","grid","encoder"].includes(n.kind);
+     const controls=lens?'<div class="row lensControls"><span>保持字号</span><span class="push"></span>'+
+          [90,110,125].map(m=>elbutton("lens:"+m,"",m+"%","预览等比调整至 "+m+"%，保持字号与线宽","outline")).join("")+'</div>':"";
+     html+=block("位置"+(!part&&n.w?"与尺寸":""),'<div class="grid">'+s+'</div>'+controls,'<small>pt</small>')
     }
     if(!part)html+=samplePanel(n);
     if(n.kind==="label")html+=textControls(n,p,ov);
@@ -304,6 +307,7 @@ props.addEventListener("keydown",e=>{
 });
 function panelAction(a){
  const [op,mode]=a.split(":");const n=chosen();if(!n)return;
+ if(op==="lens"){try{previewMagnify(n,Number(mode))}catch(err){toast(err.message,5200)}return}
  if(op==="placeSample"&&n.kind==="image"&&!n.locked){
    const d=roundPt(Math.max(2,Math.min(6,Math.min(n.w,n.h)*.11)));
    addNode({kind:"dot",id:newId("site_"),alias:"取样点 "+(1+D.nodes.filter(a=>sampleOwner(a)===n).length),

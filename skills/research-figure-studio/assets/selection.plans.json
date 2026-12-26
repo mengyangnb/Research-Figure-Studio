@@ -1,0 +1,25 @@
+{
+  "name":"行对行追踪",
+  "why":"在同一基线上追踪两行从输入到平均值的变化。",
+  "category":"all","focus":["input","subset"],
+  "reading":[
+    {"name":"追踪第 2 行第 3 格","path":["input--r2c3","subset--r1c3","pool","output--r1c3"],"forward":true,
+     "sameMark":["input--r2c3","subset--r1c3"],
+     "test":{"ask":"如果只改第 3 行第 3 格，输出的第 3 格会变吗？","answer":"不会。只有第 2、5 行进入均值。图中保留的是两行的相同列。","show":["input--r2c3","input--r5c3","subset_name"],"compare":["input--r3c3"]}},
+    {"name":"追踪第 5 行第 3 格","path":["input--r5c3","subset--r2c3","pool","output--r1c3"],"forward":true,
+     "sameMark":["input--r5c3","subset--r2c3"],
+     "test":{"ask":"第 5 行第 3 格增加 2，其余不变。哪个输出变、变多少？","answer":"第 3 格增加 1。两行在相同列上取均值，没有跨列混合。","show":["subset--r2c3","pool_label","output--r1c3"]}}
+  ],
+  "blocks":{"rows":["input","subset"],"operation":["pool"],"readout":["output"]},
+  "fixed":["heading"],"top":24,
+  "variants":[
+    {"name":"按索引展开","why":"选中行和聚合算子上下对齐，沿竖向读出两行的均值。","height":138,"reroute":false,"magnify":{"input":1.23,"subset":1.34},
+     "patch":{"input":{"x":55,"y":60},"input_name":{"y":42},"subset":{"x":151,"y":60},"subset_name":{"x":60,"y":0},
+              "pool":{"x":151,"y":111},"output":{"x":242,"y":111},"output_name":{"y":14},
+              "to_pool":{"a":"subset.s","b":"pool.n"}}},
+    {"name":"聚合与读出","why":"上排解释被汇总的对象，读出向量与汇总算子同列。","height":134,"reroute":false,"magnify":{"output":1.48},
+     "patch":{"input":{"x":48,"y":54},"subset":{"x":135,"y":54},"subset_name":{"y":23},
+              "pool":{"x":238,"y":54,"w":70},"output":{"x":238,"y":103},"output_name":{"y":16},
+              "to_output":{"a":"pool.s","b":"output.n"}}}
+  ]
+}

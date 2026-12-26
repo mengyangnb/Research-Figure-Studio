@@ -3,10 +3,12 @@ const normalizeFigure=s=>String(s||"").replaceAll("\\Omega","Ω").replaceAll("\\
  .replaceAll("\\to","→").replaceAll("\\mathbf","").replaceAll("−","-").replaceAll("–","-").replace(/[,\s{}$*]/g,"");
 function paperFindings(){
  const list=D.manuscript?.checks||[];
+ const missingInputs=list.some(r=>r.inputs)?operator_inputs(D):{};
  return list.map((r,i)=>{
    const targets=r.ids.map(k=>active(k));
    const display=targets.map(n=>n?.kind==="label"?labelValue(n):n?.kind==="link"?owner(n.a)+((n.arrow??3.4)>0?" → ":" — ")+owner(n.b):n?titleOf(n):"（已移除）").join(" ");
    let warning="",reason="";
+   const ends=v=>[v.a.split(".")[0],v.b.split(".")[0]];
    if(targets.some(n=>!n||n.hidden)){warning="关联对象已移除或隐藏"}
    else if(!r.excerpt){warning="原文中未定位依据"}
    else if(r.edge){
@@ -14,7 +16,8 @@ function paperFindings(){
       if(n.kind!=="link"||owner(n.a)!==r.edge[0]||owner(n.b)!==r.edge[1])warning="数据流方向或端点与核对表不符";
       else if(r.directed&&!(Number(n.arrow??3.4)>0))warning="关键连接线缺少表示方向的箭头";
       else if(r.edge.some(k=>!active(k)||active(k).hidden))warning="连接线端点已隐藏或移除";
-      reason=r.edge.join(" → ")+(r.directed?" · 需箭头":"")
+      if(!warning&&Array.isArray(r.pins)&&r.pins.some((p,j)=>p&&p!==ends(n)[j]))warning="同一对象内的连接位置已变，请核对行列或通道";
+      reason=r.edge.map((k,j)=>r.pins?.[j]||k).join(" → ")+(r.directed?" · 需箭头":"")
    }else if(r.equation){
       reason=r.equation;
       if(normalizeFigure(display)!==normalizeFigure(r.equation))warning="符号或运算顺序与记录不符"
@@ -23,7 +26,14 @@ function paperFindings(){
       reason=(r.require||[]).join(" · ");
       if(missing.length)warning="请核对 "+missing.join("、")
    }
-   return {i,r,display,warning,reason}
+   if(r.inputs){
+      const absent=(missingInputs[r.ids[0]]||[]).filter(k=>r.inputs.includes(k));
+      if(absent.length&&!warning)warning="缺少直接输入 · "+absent.join("、");
+      reason=(reason?reason+" · ":"")+"应接收 "+r.inputs.join("、")+" 的输入"
+   }
+   warning=warning||sourceWarning(r);
+   const detail=r.pins&&targets[0]?.kind==="link"?ends(targets[0]).join((targets[0].arrow??3.4)>0?" → ":" — "):display;
+   return {i,r,display:detail,warning,reason}
  })
 }
 function manuscriptPanel(){
@@ -44,7 +54,7 @@ function paperDetail(i){
  showDialog(r.name,'<p class="soft">'+h(warning||"当前图中对应内容与核对表匹配。")+'</p>'+
  '<b>图面内容</b>'+note(display)+'<b>核对项</b>'+note(reason)+
  '<b>'+h(D.manuscript.source)+" · "+h(r.location)+'</b>'+note(r.excerpt||"没有找到这个词或数值，请回到原文核实。")+
- note(r.note||"只对已绑定的关系进行检查。")+
+ note(r.note||"只对已绑定的关系进行检查。")+codeDetails(r,i)+
  r.ids.filter(k=>active(k)).map((k,j)=>popButton("manuscript:goto:"+k,"定位 · "+titleOf(active(k)),"","Target")).join(""))
 }
 $("loadPaper").onchange=async e=>{

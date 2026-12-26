@@ -94,6 +94,20 @@ class NativeArt(unittest.TestCase):
                          [["cross","edge","wire",32.5,22.5],["tilt","tilt","",78.5,88.5]])
         self.assertFalse(scene["notices"])
 
+    def test_backwards_socket_after_a_long_drag(self):
+        a=dict(kind="grid",id="a",x=180,y=54,w=26,h=20,rows=2,cols=3,fill="#BCD234")
+        b=dict(kind="rect",id="b",x=64,y=54,w=30,h=23,fill="#BCD234")
+        edge=dict(kind="link",id="flow",a="a--r1c1.e",b="b.w",route="x")
+        nodes=[a,b,edge]
+        def hints():return drawing.port_review(dict(nodes=nodes),self.model(*nodes))
+        self.assertEqual([r[3] for r in hints()],["a.e","b.w"])
+        edge.update(a="a--r1c1.w",b="b.e")
+        self.assertEqual(hints(),[])
+        edge.update(a="a--r1c1.e",b="b.w",route="direct",via=[[202,49],[202,97],[32,97],[32,54]])
+        self.assertEqual(hints(),[])  # intentional return path
+        a.update(frameGroup=True);edge.update(via=[])
+        self.assertEqual([r[3] for r in hints()],["b.w"])
+
     def test_visual_proof_data_only(self):
         with tempfile.TemporaryDirectory() as t:
             tmp=Path(t)

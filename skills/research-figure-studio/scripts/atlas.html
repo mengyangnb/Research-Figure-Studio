@@ -1,0 +1,102 @@
+<!doctype html><html lang="zh-Hans"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>构图参考集 · Research Figure Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f4f0;color:#182728;font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+button,input,select{font:inherit;color:inherit}button,a{cursor:pointer}button{border:0;background:none;padding:0}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #57ae9f}
+body>header,main{width:min(1460px,92%);margin:auto}body>header{padding:36px 0 0}.logo{font:600 12px ui-monospace,monospace;letter-spacing:.09em;color:#24635b}
+.flex{display:flex;align-items:center;gap:13px;flex-wrap:wrap}h1{font-weight:630;font-size:clamp(27px,3vw,51px);line-height:1.25;margin:12px 0 6px;letter-spacing:-.055em}
+h1 span{color:#438379;font:italic normal 60% Georgia,serif;letter-spacing:-.03em}#hint{margin:0;color:#51605e;font-size:14px}
+.tools{position:sticky;z-index:10;top:0;background:#f4f4f0;padding:16px 0 13px;border-bottom:1px solid #c7d0cc;gap:8px}
+select,input{padding:10px 14px;border:1px solid #bfc9c6;background:white;border-radius:6px;max-width:100%}input{flex:1;min-width:150px}
+.chip{border:1px solid #9baaa6;border-radius:24px;padding:8px 14px}.chip.active,button.main{background:#144e4b;color:white;border-color:#144e4b}
+#count{padding-left:8px;color:#496563;font-variant-numeric:tabular-nums}
+#grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(min(385px,100%),1fr));margin:23px 0}
+article{border-top:2px solid #344a48;background:white;display:flex;flex-direction:column;min-width:0}
+article.picked{box-shadow:0 0 0 2px #207365}
+article img{width:100%;height:220px;object-fit:contain;display:block;padding:13px}
+article>div{padding:0 17px 15px;flex:1;display:flex;flex-direction:column}
+article:hover img{background:#fdfdfc}
+.meta{display:flex;gap:8px;color:#546864;font-size:12px;align-items:center;padding:10px 0 0;margin:0}
+.meta b{font:600 12px ui-monospace,monospace;color:#216759}article h2{font:600 17px/1.28 Georgia,"Times New Roman",serif;margin:9px 0;overflow-wrap:anywhere}
+article P{color:#445b57;margin:5px 0 14px;font-size:13px}.extra{margin-top:auto;border-top:1px solid #ecedeb;padding-top:10px;justify-content:space-between}
+.pick{color:#206e62;font-size:13px;padding:4px 5px;border-radius:4px}.pick.on{color:#fff;background:#165f54}
+i{display:inline-block;width:18px;height:12px;margin-right:3px;border-radius:2px}small{color:#596765}
+footer{padding:16px 0 110px;color:#5a6f69}.end{margin-left:auto}#tray{position:fixed;z-index:15;bottom:12px;left:50%;transform:translateX(-50%);padding:11px 20px;white-space:nowrap;background:#183e3b;color:white;border-radius:10px;box-shadow:0 4px 19px #172f3540}
+#tray[hidden]{display:none}#tray button{color:white;padding:5px 10px}#tray button:disabled{opacity:.55;cursor:default}
+dialog{border:none;border-radius:12px;width:min(1300px,96%);max-height:93vh;padding:20px;color:#182728}
+dialog::backdrop{background:#0c2729ac}dialog img{width:100%;height:55vh;object-fit:contain}
+dialog h2{font:600 21px Georgia,serif;margin:6px 0 8px}dialog button{padding:6px 10px}dialog p{margin:6px 0}
+#spread{display:grid;gap:18px;margin:14px 0}#spread h2{font-size:16px}#spread img{height:35vh}
+#spread p,details{color:#465856;font-size:13px}summary{cursor:pointer}
+@media(max-width:720px){body>header{padding-top:16px}.tools{position:static}.tools input{min-width:100%}select{max-width:48%}.chip{padding:7px 10px}#spread{grid-template-columns:1fr!important}#tray{width:95%;justify-content:center}#tray button{padding:2px}}
+</style>
+<header><div class="logo">RESEARCH FIGURE STUDIO　 /　02</div><h1>构图参考集 <span>Field Notes</span></h1><p id="hint"></p></header>
+<main>
+<div class="tools flex"><input id="q" placeholder="查标题、机制、图注或参考编号" aria-label="搜索参考图">
+<select aria-label="研究领域" id="cat"><option value="">全部领域</option></select>
+<select aria-label="图上动作" id="action"><option value="">全部动作</option></select>
+<button class="chip active" id="notes">精读</button><button class="chip" id="all">全部</button><span id="count"></span></div>
+<div id="grid"></div>
+<footer>仅供本机阅读和画法对照。原图与图注属于各自作者。动作归类来自关键词，用原文核实。像素比例不代表图稿质量。</footer></main>
+<div id="tray" hidden class="flex"><span id="selected"></span><button id="pair">同宽对读</button><button id="export">保存清单</button><button id="clear">清除</button></div>
+<dialog><div class="flex"><button id="prev">← 上一幅</button><button id="next">下一幅 →</button><button class="end" id="close">关闭　×</button></div><div id="inside"></div></dialog>
+<script type="application/json" id="data">__ATLAS_DATA__</script>
+<script>
+const $=id=>document.getElementById(id),data=JSON.parse($('data').textContent),rows=data.rows,dlg=document.querySelector('dialog');
+const names={trace:'路径与推理',correspond:'对应与融合',intervene:'改变与校正',route:'路由与筛选',iterate:'迭代反馈',contrast:'对照与共享',spatial:'几何结构',sequence:'时间与序列'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+let only=rows.some(r=>r.note),view=[],pos=0,sel=new Set(),pairing=false;
+for(const k of new Set(rows.map(r=>r.category)))$('cat').add(new Option(data.labels[k]||k,k));
+for(const [k,v] of Object.entries(names))$('action').add(new Option(v,k));
+$('hint').textContent=data.venue+'　/　'+rows.length+' 张参考图　·　'+rows.filter(r=>r.note).length+' 份精读。选两到三张，对比同一个动作的不同画法。';
+function badge(r){return '<p class="meta"><b>'+esc(r.id)+'</b> '+esc(data.labels[r.category]||r.category)+' · '+Number(r.metrics.ratio).toFixed(2)+'∶1</p>'}
+function message(r,full){return r.note?'<p><b>'+esc(r.note.label)+'</b>　'+esc(r.note.lesson)+(full?'<br>核对　'+esc(r.note.watch):'')+'</p>':''}
+function tag(k,r){return '<button class="pick" data-pin="'+k+'">加入对读</button>'}
+function colors(r){return r.swatches.filter(s=>/^#[0-9A-F]{6}$/i.test(s)).map(s=>'<i style="background:'+s+'" title="'+s+'"></i>').join('')}
+function render(){
+ const q=$('q').value.toLowerCase().trim().split(/\s+/),cat=$('cat').value,act=$('action').value;
+ view=rows.filter(r=>(!only||r.note)&&(!cat||cat===r.category)&&(!act||r.actions.includes(act))&&q.every(x=>r.terms.includes(x)));
+ $('count').textContent=view.length+' / '+rows.length;
+ for(const id of ['notes','all']){$(id).classList.toggle('active',(id==='notes')===only);$(id).setAttribute('aria-pressed',String((id==='notes')===only))}
+ $('grid').innerHTML=view.map((r,i)=>'<article data-r="'+r.key+'"><button data-show="'+i+'" title="查看原图与核对提示"><img loading="lazy" alt="'+esc(r.id)+'" src="'+esc(r.file)+'"></button><div>'+badge(r)+'<h2>'+esc(r.title)+'</h2>'+message(r,false)+'<div class="flex extra"><span>'+colors(r)+'</span>'+tag(r.key,r)+'</div></div></article>').join('')||'<p>没有匹配项。试试切到「全部」或减少关键词。</p>';
+ update()
+}
+function update(){
+ for(const b of document.querySelectorAll('[data-pin]')){
+  const yes=sel.has(+b.dataset.pin);b.textContent=yes?'移出对读':'加入对读';b.classList.toggle('on',yes);b.closest('article')?.classList.toggle('picked',yes);
+  b.disabled=!yes&&sel.size>=3
+ }
+ $('selected').textContent=sel.size+' / 3';$('pair').disabled=sel.size<2;$('tray').hidden=!sel.size
+}
+function overlay(row){
+ return badge(row)+'<h2>'+esc(row.title)+'</h2><img alt="'+esc(row.id)+'" src="'+esc(row.file)+'">'+message(row,true)+'<div class="flex">'+tag(row.key,row)+
+ '<small>近白 '+Math.round(row.metrics.white*100)+'%　显色 '+Math.round(row.metrics.color*100)+'%　'+colors(row)+'</small></div><details><summary>查看原图注</summary>'+esc(row.caption)+'</details>'
+}
+function show(i){
+ pos=(i+view.length)%view.length;pairing=false;
+ $('inside').innerHTML=overlay(view[pos]);$('prev').hidden=$('next').hidden=false;update();if(!dlg.open)dlg.showModal();dlg.scrollTop=0
+}
+for(const [i,r] of rows.entries()){r.key=i;r.terms=[r.title,r.caption,r.id,JSON.stringify(r.note||{}),...r.actions,...r.actions.map(v=>names[v])].join(' ').toLowerCase()}
+$('q').oninput=()=>{if($('q').value.trim())only=false;render()};
+$('cat').onchange=$('action').onchange=render;
+$('notes').onclick=()=>{only=true;render()};$('all').onclick=()=>{only=false;render()};
+$('clear').onclick=()=>{sel.clear();update()};$('close').onclick=()=>dlg.close();
+$('prev').onclick=()=>show(pos-1);$('next').onclick=()=>show(pos+1);
+document.onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.show)show(+b.dataset.show);
+ if(b.dataset.pin){const k=+b.dataset.pin;if(sel.has(k))sel.delete(k);else if(sel.size<3)sel.add(k);if(pairing&&dlg.open)dlg.close();update()}
+};
+document.onkeydown=e=>{if(dlg.open&&!pairing){if(e.key==='ArrowLeft')show(pos-1);if(e.key==='ArrowRight')show(pos+1)}};
+$('pair').onclick=()=>{
+ pairing=true;$('prev').hidden=$('next').hidden=true;
+ $('inside').innerHTML='<div id="spread" style="grid-template-columns:repeat('+sel.size+',minmax(0,1fr))">'+[...sel].map(i=>'<section>'+overlay(rows[i])+'</section>').join('')+'</div>';
+ update();dlg.showModal();dlg.scrollTop=0
+};
+$('export').onclick=()=>{
+ const picks=[...sel].map(i=>{const {id,sha256,actions,note}=rows[i];return {id,sha256,actions,lesson:note?.lesson}});
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(picks,null,2)],{type:'application/json'}));a.download='visual-references.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+};render()
+</script></html>

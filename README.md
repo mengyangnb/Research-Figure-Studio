@@ -1,65 +1,128 @@
-# Research Figure Studio
+# Research Figure Studio 2.0
 
-**把论文画成一张能继续修改的框架图。** 交给 Codex 一篇写好的论文，拿到独立 HTML。拖动模块，改一行公式，双击改一个格子，再导出 Python、SVG 和 PDF。
+**把论文交给 Codex，拿回一张连单个格子都能改的科研框架图。**
 
-[下载编辑器与示例](https://github.com/mengyangnb/Research-Figure-Studio/releases/latest/download/Research-Figure-Studio-Editor.zip)　·　[只下载 Codex Skill](https://github.com/mengyangnb/Research-Figure-Studio/releases/latest/download/research-figure-studio.zip)　·　[English](docs/English.md)　·　[组件图册](skills/research-figure-studio/references/materials.png)
+[下载编辑器和 7 个示例](https://github.com/mengyangnb/Research-Figure-Studio/releases/download/v2.0.0/Research-Figure-Studio-Editor.zip) · [只下载 Codex Skill](https://github.com/mengyangnb/Research-Figure-Studio/releases/download/v2.0.0/research-figure-studio.zip) · [精选框架图](#gallery) · [English](docs/English.md)
 
-![在编辑器中选中均值池化模块，右侧显示选区属性，下方是自然语言输入栏](docs/editor.png)
+![在 Research Figure Studio 2.0 中双击选中图像特征矩阵的一个格子，右侧显示可单独修改的填色](docs/editor-v2.png)
 
-## 第一次用，选一个入口
+导师说“图很好，再改一个小地方”。双击上图绿色特征矩阵中的一格，换个颜色，其他格子保持原样。想改结构，也可以拖动整个模块，让绑定的箭头跟着走。
 
-| 想做什么 | 打开哪个文件 | 需要什么 |
-|---|---|---|
-| 先试着改一张图 | 下载[编辑器包](https://github.com/mengyangnb/Research-Figure-Studio/releases/latest/download/Research-Figure-Studio-Editor.zip)，解压后打开 `离线编辑版/MeanPooling.html` | 浏览器，可离线使用 |
-| 给 Codex 一篇论文，请它出图 | 安装 [research-figure-studio.zip](https://github.com/mengyangnb/Research-Figure-Studio/releases/latest/download/research-figure-studio.zip) | Codex、Python 3.9+ 和构建依赖 |
-| 选中图元，用一句话改图 | 在 Mac 上打开编辑器包里的 `双击启动.command` | Python 3.9+，本机 Codex 已用 ChatGPT 账号登录 |
+## 先试一次
 
-编辑器包已经包含 Skill 压缩包。只下载一次即可。GitHub 自动生成的 Source code 包适合阅读和开发，预制的两个示例在 [Releases](https://github.com/mengyangnb/Research-Figure-Studio/releases) 里。
+| 你的目标 | 从这里开始 |
+| --- | --- |
+| 先看看能改到多细 | 解压[编辑器包](https://github.com/mengyangnb/Research-Figure-Studio/releases/download/v2.0.0/Research-Figure-Studio-Editor.zip)，用浏览器打开 `离线编辑版/BalSAM.html`。离线编辑和导出不消耗模型额度。 |
+| 用自己的论文出图 | 安装下方的 Skill，给 Codex 一篇论文即可。已有代码、实测图像或投稿模板时可以一起附上。 |
+| 选中对象，用一句话改图 | 在 Mac 上双击包内的 `双击启动.command`。需要 Python 3.9+ 和已用 ChatGPT 账号登录的本机 Codex。 |
 
-## 拿自己的论文试一次
+编辑器包已包含 Skill。GitHub 自动生成的 **Source code** 压缩包用于开发，预制的 HTML 在[发行附件](https://github.com/mengyangnb/Research-Figure-Studio/releases/tag/v2.0.0)中。
 
-将小包解压，把里面的 `research-figure-studio` 文件夹放进 `~/.codex/skills/`。确认 `~/.codex/skills/research-figure-studio/SKILL.md` 存在。也可以把[这个目录](skills/research-figure-studio)交给 Codex 安装。已有同名的个人修改版时，先另存副本。
+## 从论文到第一张图
 
-新开会话，附上论文和可以使用的源码或实验结果，发给 Codex 这段话。
+### 1　安装
 
-> 用 $research-figure-studio 通读论文。先研究同领域前作怎么画方法图，再用我提供的实现核对信息流，挑一个能看出创新的具体样本，沿着它画出方法总览。没有实测数据的地方标明示意。请先给我可点击的 HTML、简短图注和图面预览，同时交付独立 Python、SVG 和 PDF。
+下载并解压 `research-figure-studio.zip`，把里面的 `research-figure-studio` 文件夹放进 `~/.codex/skills/`。确认 `~/.codex/skills/research-figure-studio/SKILL.md` 存在，再新开 Codex 会话。升级前请保留自己改过的旧版本。
 
-生成时，Agent 会比较候选构图，检查箭头与公式，按印刷宽度查看标题、图元和去字后的主线。图稿中的样本、热图和定量曲线仍需作者核实。[从全文到图稿的做法](skills/research-figure-studio/SKILL.md) · [证据与数据图](skills/research-figure-studio/references/evidence.md)
+也可以把下面这句话发给 Codex。
 
-## 只改一个格子
+> 请从 https://github.com/mengyangnb/Research-Figure-Studio 安装 skills/research-figure-studio，检查 Python 依赖和可嵌入的字体，保留我已有的绘图工程。
 
-1. 打开 `MeanPooling.html`，双击左边矩阵的一个蓝色格子。检查右侧显示的行列号，修改局部填充。
-2. 试着拖动中间的均值模块，观察两侧箭头，再撤销。若用本机启动器，可以选中模块后按 ⌘ K，输入“只把第一行放大 1 pt，第二行保持原样”。
-3. 点**保存编辑版**，以后打开新下载的 HTML 继续修改。给合作者发 SVG，给论文排版用 PDF，需要批量重绘时用 Python。
+### 2　附上论文，说明读者应该看懂什么
 
-[查看单格修改截图](docs/single-cell.png) · [查看时间对齐示例](docs/alignment.png) · [编辑手册](skills/research-figure-studio/references/studio.md) · [自然语言修改的连接方式](skills/research-figure-studio/references/connected-editor.md)
+无需提前画草图或撰写图注。可以直接复制这段话。
 
-离线手改和导出不调用模型。启动器在本机发起独立的 Codex 请求，使用已有登录和账号额度，不要求额外 API Key，也不会自动继承当前对话。提交前可以检查选区文字、邻近样式和指令。HTML 与 Python 可能保留素材、图层和正文核对摘录，分享自己的工程前请检查内容与授权。
+```text
+$research-figure-studio 通读这篇论文，看看同领域前作是怎样画核心机制的。
+挑一个读者能跟到最后的例子，把本文与常规方法的区别画在发生变化的位置。
+有源码时核对实现，明确区分示意和实测。把三种构图放在同一份 HTML 中，
+打开时显示推荐稿。同时交付预览、英文图注、独立 Python、SVG 和 PDF。
+```
 
-## 素材如何进入一张图
+只想快速起稿时，在末尾加一句「先给我一稿，暂不做多轮评审」。修改已有作品时，直接附上上次保存的 HTML 和修改要求。
 
-工具栏的**组件**里有 47 个深度学习绘图部件和 14 个基础组件。可以搜“局部感受野”“窗口平移”“Swin”，也可以搜页码 `52`。双击某个面、点或格子可以单独修改。右侧的**模板色卡**提供 8 组颜色。
+### 3　选构图，改细节
 
-下面的教学示例用 4 种部件构建 6 个对象。每一帧都从整数矩阵重新计算。选中中心窗口时，三行内积为 1、6、3，相加得到 10，对应输出中心和序列的第 5 个位置。
+打开生成的 `Figure.html`。从工具栏进入 **构图**，比较同一方法的三种读法。可以整稿切换，也可以只借用其中一个局部。下图用同一格贯穿输入、选行与均值计算，帮助判断哪一稿更容易读。
 
-![三乘三窗口逐行扫描，在响应图和展平后的序列中同时标出对应位置](docs/window.gif)
+![三个构图并排对照，同步追踪同一列中的选中格子](docs/plan-review.png)
 
-[查看清晰的中心帧](examples/window/Figure.svg) · [运行这个例子](examples/window/README.md) · [图元检索与调用](skills/research-figure-studio/references/materials.md)
+| 想改什么 | 怎么操作 |
+| --- | --- |
+| 一行文字、一个格子或一个矢量面 | 双击目标。数字挡住色块时按住 Option 或 Alt 双击，或右键选图层。 |
+| 模块位置和连线 | 拖动模块。选中输出后点 **沿箭头核对**，查看直接输入、去向或展开整条路径。 |
+| 全图字体、配色和尺寸 | 在 **全图样式** 中统一调整。通过 **投稿排版** 检查单栏或通栏效果。 |
+| 再加一个卷积、注意力或特征结构 | 在 **组件** 里按动作搜索。内置 47 个科研图形和 14 个基础组件，可拆到局部编辑。[查看图册](skills/research-figure-studio/references/materials.png) |
+| 检查正文与图是否一致 | 在 **正文** 中查看已绑定的引文、公式、代码行和连接端点。**检查** 会提示部分重叠、缺字及越界。 |
 
-素材按几何关系整理，使用原生矢量和命名图元。原始幻灯片、原页预览和其他论文中的例图不随包分发。没有原 PPT 也能检索、插入和改色。
+**自然语言修改**　通过启动器打开编辑器，用文件夹按钮载入自己的 HTML。选中对象，按 `⌘ K`，输入「去掉选中模块的边框，加一点浅灰阴影，保留我调过的位置」。若修改涉及手调字段，先查看差异再决定是否采用。
 
-## 从源码生成
+启动器使用本机登录发起一次独立的 Codex 请求，消耗账号额度，无需另填 API Key。它不会自动继承当前聊天。提交前请检查指令、选中对象和相关上下文，尤其是未公开的论文内容。
 
-在本仓库根目录运行以下命令。构建需要可编辑、可嵌入的 TrueType 字体。在 Linux 上可安装 Liberation 或 DejaVu 字体。特殊字体配置见[构建手册](skills/research-figure-studio/references/studio.md)。
+### 4　保存与导出
+
+- **保存编辑版** 会下载新的 HTML。下次打开这份文件继续改图。
+- **Python** 保留可修改的绘图参数和独立重绘程序。用标准库即可重绘，原始实验计算仍由实验代码负责。
+- **SVG** 保留分组和文本，方便在矢量软件中精修。跨设备使用时留意字体替换。
+- **PDF** 用于论文排版。导出后按实际栏宽检查小字、上下标与细线。
+
+<a id="gallery"></a>
+## 精选框架图
+
+下面五张图根据 [PaperBananaBench](https://huggingface.co/datasets/dwzhu/PaperBananaBench) 收录的公开论文方法重绘。首张是去图去图注后的盲绘稿，后四张经过对照原论文后的修订。插图、波形及样例均为机制示意。各图均可在编辑器包的 `离线编辑版` 目录打开，点击图片可看大图。
+
+### 树冠分割 · BalSAM
+
+在航拍图与高程图里找到同一棵树，沿两条支路看到特征相加，再追到单棵树的掩码。[原论文](https://proceedings.neurips.cc/paper_files/paper/2025/hash/0cb66bdf0e43571eea2c3527d13fd3fd-Abstract-Conference.html) · `BalSAM.html`
+
+[![树冠分割框架，航拍图与高程图分别编码，逐元素相加后送往解码器](docs/gallery/BalSAM.png)](docs/gallery/BalSAM.png)
+
+### 多模态检索 · Retrv-R1
+
+“蓝色，有两道条纹”如何定位到第二只杯子？上半图走完一次检索，下半图展开内容和关系两类词元各自的训练目标。[原论文](https://proceedings.neurips.cc/paper_files/paper/2025/hash/fac28e6ecee78ddcaa938d10bc90cf50-Abstract-Conference.html) · `Retrv-R1.html`
+
+[![蓝色条纹杯检索，三件候选对象与各自的词元一一对应](docs/gallery/Retrv-R1.png)](docs/gallery/Retrv-R1.png)
+
+### 陀螺仪信号恢复 · MoE-Gyro
+
+同一段波形贯穿输入和输出。橙色标记过量程重建，蓝色标记低幅去噪，中间保留原始信号的直通路径。[原论文](https://proceedings.neurips.cc/paper_files/paper/2025/hash/ebb46358ffb50894f37b9263bbbb1d69-Abstract-Conference.html) · `MoE-Gyro.html`
+
+[![陀螺仪双专家模型和两种处理路径的写回条件](docs/gallery/MoE-Gyro.png)](docs/gallery/MoE-Gyro.png)
+
+### 三维语义分割 · XDiff3D
+
+上方分出训练期的扩散特征和推理时保留的点云主干，下方展开逐层聚合与跨模态迁移。[原论文](https://proceedings.neurips.cc/paper_files/paper/2025/hash/6dd9a73945e3909810ec2c259fc27bb2-Abstract-Conference.html) · `XDiff3D.html`
+
+[![训练阶段的扩散分支与三维语义分割主干及查询聚合详图](docs/gallery/XDiff3D.png)](docs/gallery/XDiff3D.png)
+
+### 多源图像融合 · PRLD
+
+两幅灯塔小图共享同一个场景，分别保留不同的亮度与细节。跟着它们看两个交替步骤怎样约束最终输出。[原论文](https://proceedings.neurips.cc/paper_files/paper/2025/hash/7921c529626c3ef26cc3308c6b73f070-Abstract-Conference.html) · `PRLD.html`
+
+[![用灯塔场景示意图像空间、潜空间与投影约束的交替步骤](docs/gallery/PRLD.png)](docs/gallery/PRLD.png)
+
+## 2.0 怎样设计和审图
+
+1. **先找画法。** 从研究问题和关键动作出发，查阅相关前作。内置图谱包含 298 张参考图的分领域统计与 14 条精读笔记。可另建自己的本地图库。[图谱与构图指南](skills/research-figure-studio/references/composition.md)
+2. **让创新点看得见。** 用一个输入、一次变化和对应输出讲清方法。需要空间构思时，可从授权的[视觉草案重建](skills/research-figure-studio/references/concept.md)为独立、可选中的图元。
+3. **按成图判断。** 比较印刷宽度下的忠实度、创新表达、精简度、易读性和审美。可以去掉文字、切换灰度、同步对读，或安排独立审图。修订有退步时保留好稿。[审图与修订](skills/research-figure-studio/references/art-review.md)
+4. **把结果交还作者。** HTML、Python 可能包含正文摘录、图层和素材。分享前检查工程内容与授权，尤其是源码绑定。公开包不含原论文图、完整参考图库、用户的原始幻灯片或评测记录。[交付检查](skills/research-figure-studio/references/revisions.md)
+
+## 从源码运行示例
+
+在仓库根目录执行。构建需要 Python 3.9+ 和允许嵌入的静态 TrueType 字体。具体设置见[构建手册](skills/research-figure-studio/references/studio.md)。
 
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
 python3 -m pip install -r requirements.txt
-python3 examples/window/draw.py --row 2 --col 2 --out output/center
-python3 -I -S output/center/Figure.py --out output/replay/Figure --editor
+python3 skills/research-figure-studio/assets/visibility.py output/ridge
 ```
 
-打开 `output/center/Figure.html`。首次运行会同时生成可编辑 HTML、独立 Python、SVG、PDF 和计算数据。再做一版时请使用新的输出目录。单独运行导出的 Python 只需标准库。
+打开 `output/ridge/Figure.html`。下图中的相机 A 被山脊遮挡，B、C 能看到目标。点选目标后，试试同步查看剖面与观测表中的对应位置。[几何计算脚本](skills/research-figure-studio/assets/visibility.py)
 
-完整的核对方法见[验证指南](skills/research-figure-studio/references/verification.md)。随包保留 [Lucide](skills/research-figure-studio/studio/LUCIDE-LICENSE.txt) 和 [PScript](skills/research-figure-studio/studio/PSCRIPT-LICENSE.txt) 的许可说明。
+![视线与地形相交的几何计算示例，三路观测中只保留两路](docs/visibility.png)
+
+[选行与均值示例](skills/research-figure-studio/references/connected-editor.md) · [滑动窗口动画](examples/window/README.md) · [深度学习素材库](skills/research-figure-studio/references/materials.md) · [验证指南](skills/research-figure-studio/references/verification.md)
+
+随包保留 [Lucide](skills/research-figure-studio/studio/LUCIDE-LICENSE.txt) 和 [PScript](skills/research-figure-studio/studio/PSCRIPT-LICENSE.txt) 的许可说明。

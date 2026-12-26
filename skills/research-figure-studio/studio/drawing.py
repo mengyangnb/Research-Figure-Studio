@@ -844,3 +844,438 @@ def flow_advice(doc,scene):
                             return reports
             prev.append([k,a,b])
     return reports
+# Advisory layer. A rule compares roles explicitly declared by the author.
+# Keep these separate from hard layout errors and changes to scientific values.
+def inspector_value(doc,node,key):
+    if key=="font":
+        return node.get("font",doc["font"])
+    if key=="size":
+        return getsize(doc,node.get(key,"body"))
+    if key=="bold":
+        return node.get("bold",False)
+    if key=="lw":
+        return node.get(key,.8 if node["kind"] in ["link","path"] else .5)
+    if key=="color":
+        return ink(doc,node.get(key,"#000000")).upper()
+    if key=="fill":
+        return ink(doc,node.get(key,"#ffffff")).upper()
+    return ink(doc,node.get(key,"")).upper()
+
+
+def inspector_read(doc,scene):
+    visible={}
+    results=[]
+    bounds=[]
+    explicit=[]
+    refs={}
+    captions=[]
+    for d in doc["nodes"]:
+        if d.get("hidden",False):
+            continue
+        k=d["id"]
+        visible[k]=d
+        g=scene["groups"][k]
+        if not d.get("frameGroup",False):
+            bounds=merged(bounds,g["box"])
+        if d["kind"]=="label":
+            captions.append(k)
+        family=d.get("styleGroup","")
+        if family:
+            tag=d["kind"]+"_"+family
+            if tag not in refs:
+                refs[tag]=[]
+            refs[tag].append(k)
+        if d["kind"]=="link":
+            pads=d.get("gap",1.2)
+            if not isinstance(pads,list):
+                pads=[pads,pads]
+            if max(pads[0],pads[1])>max(5,d.get("arrow",3.4)*1.8):
+                results.append([k,"gap","","",max(pads[0],pads[1])])
+    groups=scene["groups"]
+    rules=doc.get("inspection",[])
+    sets=[]
+    arrangement=doc.get("publication",{}).get("at",0)
+    for rule in rules:
+        if rule.get("layout",arrangement)==arrangement:
+            sets.append(rule)
+    for tag in refs:
+        ids=refs[tag]
+        if len(ids)>1:
+            n=visible[ids[0]]
+            keys=["fill","stroke","lw","shadow"]
+            if n["kind"]=="label":
+                keys=["font","size","color","bold"]
+            if n["kind"] in ["path","link"]:
+                keys=["stroke","lw"]
+            sets.append({"ids":ids,"fields":keys})
+    for rule in sets:
+        ids=rule["ids"]
+        if len(ids)<2:
+            continue
+        ref=ids[0]
+        if ref not in visible:
+            continue
+        for k in ids[1:]:
+            if k not in visible:
+                results.append([ref,"absent",k,"",0])
+                continue
+            d=visible[k]
+            for field in rule["fields"]:
+                if field in ["x","y"]:
+                    explicit.append(k+"."+field)
+                    delta=groups[ref][field]-groups[k][field]
+                    if abs(delta)>.1:
+                        results.append([k,"align",ref,field,delta])
+                elif field in ["stroke","fill","color","font","size","bold","lw","shadow"]:
+                    if inspector_value(doc,d,field)!=inspector_value(doc,visible[ref],field):
+                        results.append([k,"style",ref,field,0])
+    for k in captions:
+        d=visible[k]
+        ref=d.get("parent","")
+        if ref in visible and k+".x" not in explicit and d.get("align","middle")=="middle" and not d.get("freeLabel",False):
+            p=visible[ref]
+            if p["kind"] in ["rect","dot","encoder","image","grid","vector"] and not p.get("frameGroup",False):
+                delta=groups[ref]["x"]-groups[k]["x"]
+                inside_taper=p["kind"]=="encoder" and abs(groups[ref]["y"]-groups[k]["y"])<p["h"]*.45
+                if not inside_taper and .28<=abs(delta)<=min(3,p["w"]*.18):
+                    results.append([k,"near",ref,"x",delta])
+    if len(captions)>5:
+        others=[]
+        for k in captions:
+            if visible[k].get("font",doc["font"])!=doc["font"]:
+                others.append(k)
+        if len(others)==1:
+            results.append([others[0],"face","","font",0])
+    if bounds and len(visible)>5:
+        for j in range(2):
+            length=doc["width"] if j==0 else doc["height"]
+            before=bounds[j]
+            after=length-bounds[j+2]
+            if max(before,after)>.13*length and abs(before-after)>.09*length:
+                results.append(["","margin","","x" if j==0 else "y",abs(before-after)])
+    return results
+def background_level(hexcode):
+    # Approximate relative luminance after sRGB transfer, only for known opaque fills.
+    digits="0123456789ABCDEF"
+    rgb=[]
+    for j in [1,3,5]:
+        c=(digits.index(hexcode[j].upper())*16+digits.index(hexcode[j+1].upper()))/255
+        rgb.append(c/12.92 if c<=.04045 else ((c+.055)/1.055)**2.4)
+    return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]
+
+
+def operator_inputs(doc):
+    # A declared consumer can need multiple direct inputs. Checking only
+    # existing edges misses a wire that was never drawn in the first place.
+    children={}
+    visible={}
+    for n in doc["nodes"]:
+        if n.get("hidden",False):
+            continue
+        visible[n["id"]]=True
+        if n["kind"]=="link" and n.get("arrow",3.4)>0:
+            dst=n["b"].split(".")[0].split("--")[0]
+            src=n["a"].split(".")[0].split("--")[0]
+            if dst not in children:
+                children[dst]=[]
+            if src not in children[dst]:
+                children[dst].append(src)
+    errors={}
+    for rule in doc.get("manuscript",{}).get("checks",[]):
+        if "inputs" in rule:
+            dest=rule["ids"][0]
+            for wanted in rule["inputs"]:
+                if wanted not in children.get(dest,[]) or wanted not in visible:
+                    if dest not in errors:
+                        errors[dest]=[]
+                    if wanted not in errors[dest]:
+                        errors[dest].append(wanted)
+    return errors
+
+
+def port_review(doc,scene):
+    # After moving a unit past its neighbour a wire can be long enough again,
+    # yet run backwards into the socket. Test the actual first/last segment.
+    # An intentionally inward callout on a containing panel is not a data port.
+    results=[]
+    nodes={}
+    for n in doc["nodes"]:
+        nodes[n["id"]]=n
+    for n in doc["nodes"]:
+        if n["kind"]!="link" or n.get("hidden",False):
+            continue
+        path=scene["groups"][n["id"]]["parts"][0]["pts"]
+        if len(path)<2:
+            continue
+        for end in ["a","b"]:
+            port=n[end].split(".")
+            ref=port[0].split("--")[0]
+            spec=nodes[ref]
+            if spec.get("frameGroup",False) or spec.get("backplate",False) or spec.get("hidden",False):
+                continue
+            if end=="a":
+                dx=path[1][0]-path[0][0]
+                dy=path[1][1]-path[0][1]
+            else:
+                dx=path[-2][0]-path[-1][0]
+                dy=path[-2][1]-path[-1][1]
+            component=0
+            if port[1]=="w":
+                component=-dx
+            if port[1]=="e":
+                component=dx
+            if port[1]=="n":
+                component=-dy
+            if port[1]=="s":
+                component=dy
+            if component<-.35:
+                results.append([n["id"],"inward",ref,end+"."+port[1],-component])
+    return results
+
+
+def inspect_connections(doc,scene):
+    # Expensive hints belong in the inspector, not in pointer-move handlers.
+    items=port_review(doc,scene)
+    solid=[]
+    links=[]
+    labels=[]
+    groups=scene["groups"]
+    arriving={}
+    shared=[]
+    for n in doc["nodes"]:
+        if n.get("hidden",False):
+            continue
+        kind=n["kind"]
+        if kind=="link":
+            links.append(n)
+            if n.get("arrow",3.4)>0:
+                # Parts on the same object may have different operators.
+                socket=n["b"].split(".")[0]
+                if socket not in arriving:
+                    arriving[socket]=[]
+                arriving[socket].append(n)
+        if n.get("sharedJunction",False):
+            shared.append(n["id"])
+        if kind=="label":
+            labels.append(n)
+        if kind in ["image","grid","encoder","rect"] and not n.get("frameGroup",False) and not n.get("backplate",False):
+            if kind=="rect" and not n.get("fill",""):
+                continue
+            if min(n["w"],n["h"])<6 or n["w"]*n["h"]>doc["width"]*doc["height"]*.20:
+                continue
+            g=groups[n["id"]]
+            rx=n["w"]*.5
+            ry=n["h"]*(.29 if kind=="encoder" else .5)
+            box=[g["x"]-rx,g["y"]-ry,g["x"]+rx,g["y"]+ry]
+            solid.append([n,box])
+    if (len(solid)+len(labels))*(len(links)+len(labels))>350000:
+        return [["","large","","",0]]
+    for socket in arriving:
+        cohort=arriving[socket]
+        if len(cohort)<2 or socket.split("--")[0] in shared:
+            continue
+        seen=[]
+        for n in cohort:
+            op=n.get("joinOp","")
+            for prev in seen:
+                other=prev.get("joinOp","")
+                if op and other and other!=op:
+                    items.append([n["id"],"operator",prev["id"],socket,0])
+                    break
+                if not (op and other) and n.get("dash",False) and prev.get("dash",False) and n.get("stroke","")!=prev.get("stroke",""):
+                    items.append([n["id"],"converge",prev["id"],socket,0])
+                    break
+            if len(seen)<12:
+                seen.append(n)
+    for n in links:
+        k=n["id"]
+        pts=groups[k]["parts"][0]["pts"]
+        targets=[n["a"].split(".")[0].split("--")[0],n["b"].split(".")[0].split("--")[0]]
+        for pair in solid:
+            d=pair[0]
+            t=d["id"]
+            if t in targets:
+                continue
+            raw=pair[1]
+            bb=[raw[0]+1.25,raw[1]+1.25,raw[2]-1.25,raw[3]-1.25]
+            # Skip containers that contain an endpoint. Crossing a separate object is suspicious.
+            if segment_hits_label(pts[0],pts[0],bb) or segment_hits_label(pts[-1],pts[-1],bb):
+                continue
+            for j in range(1,len(pts)):
+                if segment_hits_label(pts[j-1],pts[j],bb):
+                    items.append([k,"through",t,"",0])
+                    break
+    direct={}
+    for n in links:
+        if n.get("arrow",3.4)>0:
+            target=n["b"].split(".")[0].split("--")[0]
+            source=n["a"].split(".")[0].split("--")[0]
+            if target not in direct:
+                direct[target]=[]
+            if source not in direct[target]:
+                direct[target].append(source)
+    for n in labels:
+        k=n["id"]
+        ref=n.get("parent","")
+        box=groups[k]["box"]
+        words_lower=n.get("text","").lower()
+        # Vague comparative labels can hide the baseline, time index or population.
+        if not n.get("keepNote",False) and len(words_lower)<65:
+            change=False
+            for phrase in ["relative growth","rate of change","growth rate","relative increase","if improved","相对变化","增长率","变化率"]:
+                if phrase in words_lower:
+                    change=True
+            if change:
+                for hint in ["epoch","batch","relative to","since","from ","t-","t−","baseline","基准","前一","相邻","上轮"]:
+                    if hint in words_lower:
+                        change=False
+                if change:
+                    items.append([k,"basis",ref,"",0])
+        # A single wire into an explicit product is a cue to ask where the
+        # other operand comes from. Only flag when a separate symbol is visible.
+        if ref and len(direct.get(ref,[]))==1 and not n.get("symbolic",False):
+            rhs=n.get("text","").split("=")[-1]
+            if ("·" in rhs or "⊙" in rhs or "×" in rhs or "+" in rhs) and rhs.count("*")>=4:
+                matched={}
+                covered=[]
+                for label in labels:
+                    token=label.get("text","").strip()
+                    parent=label.get("parent","")
+                    if parent and parent!=ref and len(token)==3 and token[0]=="*" and token[2]=="*" and token in rhs and parent in groups:
+                        if parent in direct[ref]:
+                            covered.append(token)
+                        else:
+                            cost=abs(groups[parent]["y"]-groups[ref]["y"])+abs(groups[parent]["x"]-groups[ref]["x"])
+                            if token not in matched or cost<matched[token][0]:
+                                matched[token]=[cost,parent]
+                for token in matched:
+                    if token not in covered:
+                        items.append([k,"operand",matched[token][1],token[1],0])
+                        break
+        # Interposed sentences can split a group of parallel paths in two.
+        words=0
+        for word in n.get("text","").split(" "):
+            if len(word)>1 and word[0].lower() in "abcdefghijklmnopqrstuvwxyz":
+                words+=1
+        ypos=groups[k]["y"]
+        if words>=5 and not n.get("bold",False) and not n.get("keepNote",False) and (box[2]-box[0])>doc["width"]*.20 and doc["height"]*.18<ypos<doc["height"]*.83:
+            above=False
+            below=False
+            for wire in links:
+                path=groups[wire["id"]]["parts"][0]["pts"]
+                for j in range(1,len(path)):
+                    a=path[j-1]
+                    b=path[j]
+                    if abs(a[1]-b[1])<1 and max(a[0],b[0])>=box[0] and min(a[0],b[0])<=box[2]:
+                        if 0<ypos-a[1]<doc["height"]*.23:
+                            above=True
+                        if 0<a[1]-ypos<doc["height"]*.23:
+                            below=True
+                if above and below:
+                    items.append([k,"corridor","","",words])
+                    break
+        if not ref:
+            continue
+        for pair in solid:
+            r=pair[0]
+            if ref!=r["id"] or r["kind"] not in ["rect","encoder"]:
+                continue
+            b=pair[1]
+            if b[0]<=box[0] and b[1]<=box[1] and b[2]>=box[2] and b[3]>=box[3]:
+                fill=r.get("parts",{}).get("body",{}).get("fill",r.get("fill",""))
+                if fill:
+                    bg=background_level(ink(doc,fill))
+                    for p in groups[k]["parts"]:
+                        if p.get("color",""):
+                            fg=background_level(p["color"])
+                            ratio=(max(bg,fg)+.05)/(min(bg,fg)+.05)
+                            if ratio<2.8:
+                                items.append([k,"contrast",ref,"",ratio])
+                                break
+    return items
+
+def reading_box(scene,name):
+    # A reading cue may address a single cell or path, without changing any link.
+    parts=name.split("--")
+    group=scene["groups"].get(parts[0])
+    if not group or len(parts)>2:
+        return []
+    if len(parts)==2:
+        return group["partbox"].get(parts[1],[])
+    return group["box"]
+
+
+def witness_fill(scene,name):
+    # Resolve actual printed ink, including grid selection, role colors and part overrides.
+    # A group containing many marks must specify the exact component to compare.
+    ids=name.split("--")
+    group=scene["groups"].get(ids[0])
+    if not group or len(ids)>2:
+        return ""
+    key=ids[1] if len(ids)>1 else "body"
+    if key=="frame" or key=="shadow":
+        return ""
+    for p in group["parts"]:
+        if p.get("part")==key and p.get("kind") in ["dot","rect","path"]:
+            return p.get("fill","").upper()
+    return ""
+
+
+def reading_review(doc,scene,reading):
+    # Hints guide inspection at actual size. Reading order is not a causal edge.
+    notes=[]
+    hidden={}
+    for n in doc["nodes"]:
+        if n.get("hidden"):
+            hidden[n["id"]]=True
+    for cue in reading:
+        path=cue.get("path",[])
+        marks=cue.get("mark",[])
+        targets=cue.get("covers",[])
+        title=cue["name"]
+        complete=True
+        question=cue.get("test",{})
+        for key in path+marks+targets+question.get("show",[])+question.get("compare",[]):
+            if key.split("--")[0] in hidden or not reading_box(scene,key):
+                notes.append([title,"missing",key])
+                complete=False
+        if not complete:
+            continue
+        first=""
+        for mid in cue.get("sameMark",[]):
+            color=witness_fill(scene,mid)
+            if not color:
+                notes.append([title,"noFill",mid])
+            elif first and color!=first:
+                notes.append([title,"differentInk",mid])
+            elif not first:
+                first=color
+        if marks:
+            # Measure where a bracket, line pair or band projects onto its intended rows.
+            span=[]
+            for key in marks:
+                span=merged(span,reading_box(scene,key))
+            dim=0 if span[2]-span[0]>=span[3]-span[1] else 1
+            for key in targets:
+                box=reading_box(scene,key)
+                pos=(box[dim]+box[dim+2])*0.5
+                if pos<span[dim]-2 or pos>span[dim+2]+2:
+                    notes.append([title,"span",key])
+                elif min(abs(box[1-dim]-span[3-dim]),abs(span[1-dim]-box[3-dim]))>max(18,(box[3-dim]-box[1-dim])*0.48) and (box[1-dim]>span[3-dim] or span[1-dim]>box[3-dim]):
+                    notes.append([title,"far",key])
+        last=[]
+        prev=""
+        for key in path:
+            box=reading_box(scene,key)
+            pt=[(box[0]+box[2])*0.5,(box[1]+box[3])*0.5]
+            if last:
+                dx=pt[0]-last[0]
+                dy=pt[1]-last[1]
+                dist=(dx*dx+dy*dy)**0.5
+                if dist>max(doc["width"],doc["height"])*0.55:
+                    notes.append([title,"jump",prev+" → "+key])
+                if cue.get("forward",False) and max(dx,dy)<max(abs(dx),abs(dy))*0.4 and dist>14:
+                    notes.append([title,"back",prev+" → "+key])
+            last=pt
+            prev=key
+    return notes

@@ -1,21 +1,5 @@
-// Each library entry is composed of native figure objects. No bitmap diagrams.
-const kits=[
- ["section","局部响应","逐格编辑的透视张量",80,64],
- ["profile","点云部件","同一视角与局部取样",98,79],
- ["shear","斜投影面","可追踪的区域和空位",95,64],
- ["tensor","特征张量","叠层、格距与下标",103,64],
- ["block","Transformer","注意力、前馈与残差",172,70],
- ["cloud","点云示意","独立点与局部邻域",100,74],
- ["attention","注意力矩阵","可改行列与单格",105,70],
- ["encoder","编码与解码","特征压缩和还原",164,63],
- ["fusion","双流融合","两路输入与汇合",152,76],
- ["residual","残差计算","观测、预测和残差",157,65],
- ["prototypes","原型检索","查询与参考库",152,74],
- ["sample","采样与均值","对所选行逐列求均值",174,76],
- ["paired","双向预测","并列源、预测、观测与误差",175,80],
- ["gating","特征门控","上下文权重调节特征",179,83]
-];
-const materialsIndex=new Map(DL_MATERIALS.items.map(t=>[t.key,t])),toneOpen=new Set();
+// Python and the browser share the same native kit definitions.
+const kits=BASIC_KITS.map(x=>x.meta),materialsIndex=new Map(DL_MATERIALS.items.map(t=>[t.key,t])),toneOpen=new Set();
 kits.push(...DL_MATERIALS.items.map(t=>[t.key,t.title,t.detail,t.node.w,t.node.h]));
 function makeKit(key,base){
  const [,title,,w,h]=kits.find(v=>v[0]===key);
@@ -24,117 +8,9 @@ function makeKit(key,base){
    const root=Object.assign(copy(entry.node),{id:base,x:w/2,y:h/2});
    return {nodes:[root],root}
  }
- const blue="#6D9DC1",dark="#214E67",green="#68B1A2",mint="#D2EAE3",warm="#D88A44",shade="#C9D6DD",violet="#9786B7",ink="#294151";
- const nodes=[],ids=k=>base+"_"+k;
- const root={id:base,kind:"rect",x:w/2,y:h/2,w,h,fill:"",alias:title,frameGroup:true,libraryType:key};
- nodes.push(root);
- function add(k,kind,x,y,d){
-   nodes.push({id:ids(k),kind,x:x-w/2,y:y-h/2,parent:base,...d})
- }
- function grid(k,x,y,ww,hh,cols,rows,fill=blue,o={}){add(k,"grid",x,y,{w:ww,h:hh,cols,rows,fill,gap:.52,...o})}
- function rect(k,x,y,ww,hh,fill,o={}){add(k,"rect",x,y,{w:ww,h:hh,fill,...o})}
- function dot(k,x,y,d,fill,o={}){add(k,"dot",x,y,{w:d,h:d,fill,...o})}
- function label(k,x,y,text,z=8.3,o={}){add(k,"label",x,y,{text,size:z,...o})}
- function wire(k,a,b,route="direct",o={}){
-    nodes.push({id:ids(k),kind:"link",a:ids(a),b:ids(b),stroke:ink,route,gap:1.5,lw:.74,arrow:3,...o})
- }
- function sum(k,x,y){dot(k,x,y,11,"#FFFFFF",{stroke:ink,lw:.82});label(k+"_plus",x,y,"+",10.4)}
- function arrow(k,points,o={}){add(k,"path",0,0,{points,stroke:ink,lw:.75,arrow:3,...o})}
- if(Object.hasOwn(ART_KITS,key)){
-   add("drawing","vector",w/2,h/2,copy(ART_KITS[key]))
- }else if(key==="tensor"){
-   grid("tensor",48,24,45,30,7,5,blue,{layers:4,back:"#BCDAEA",step:3.1,shadow:shade,stroke:dark,lw:.45});
-   label("name",51.5,52,"Features *F*_{i}",9)
- }else if(key==="block"){
-   rect("attn",42,34,53,26,mint);rect("ffn",117,34,37,26,"#E3DEEF");
-   label("attn_name",42,34,"Multi-Head\nAttention",8.1,{bold:true});label("ffn_name",117,34,"FFN",8.25,{bold:true});
-   sum("sum1",83,34);sum("sum2",150,34);
-   wire("a_to_plus","attn.e","sum1.w");wire("sum_to_ffn","sum1.e","ffn.w");wire("f_to_plus","ffn.e","sum2.w");
-   arrow("input",[[1,34],[14,34]]);arrow("skip1",[[7,34],[7,8],[83,8],[83,27]]);
-   arrow("output",[[157,34],[171,34]]);arrow("skip2",[[93,34],[93,8],[150,8],[150,27]]);
-   label("name",86,58,"Transformer block",8.6)
- }else if(key==="cloud"){
-   const vertices=[];
-   for(let j=0;j<8;j++)for(let i=0;i<14;i++){
-      const a=i/14*2*Math.PI+j*.17,b=(j+1)/9*Math.PI;
-      const dx=Math.cos(a)*Math.sin(b),dy=Math.sin(a)*Math.sin(b),dz=Math.cos(b);
-      const x=50+dx*31+dy*9,y=28+dz*19+dy*8;
-      vertices.push([x,y,dy])
-   }
-   vertices.sort((a,b)=>a[2]-b[2]);
-   vertices.forEach(([x,y,z],i)=>dot("p_"+i,x,y,1.72+z*.75,(x-61)**2+(y-24)**2<65?warm:z>.4?dark:z>0?blue:"#A7C8DF",{samplePoint:true}));
-   dot("region",61,24,18,"",{stroke:warm,lw:.72});
-   label("name",50,63,"Point cloud *P*",8.7)
- }else if(key==="attention"){
-   const ramp=["#EBF1F8","#D6E4F2","#AFCDE2","#80B0CF","#4D88B2","#245575"],cells={};
-   for(let r=1;r<=7;r++)for(let c=1;c<=7;c++)cells["r"+r+"c"+c]=r===c?ramp[5]:ramp[Math.min(4,Math.max(0,3-Math.abs(r-c)+(c*3+r*5)%3))];
-   grid("weights",52,27,45,45,7,7,blue,{cells});
-   label("name",52,60,"Attention *A*_{ij}",8.8)
- }else if(key==="encoder"){
-   grid("input",14,26,21,31,4,6,blue);
-   add("encoder","encoder",47,26,{w:27,h:39,flip:true,fill:"#B4D8E8",stroke:"#6293AE",lw:.65});
-   grid("hidden",82,26,16,15,3,3,violet);
-   add("decoder","encoder",117,26,{w:27,h:39,fill:mint,stroke:"#609E92",lw:.65});
-   grid("output",150,26,21,31,4,6,green);
-   wire("in","input.e","encoder.w");wire("encode","encoder.e","hidden.w");wire("decode","hidden.e","decoder.w");wire("out","decoder.e","output.w");
-   label("enc_name",47,54,"Encoder",8.3);label("dec_name",117,54,"Decoder",8.3)
- }else if(key==="fusion"){
-   grid("appearance",24,18,26,18,5,3,blue,{shadow:shade});grid("geometry",24,56,26,18,5,3,green,{shadow:shade});
-   sum("plus",78,37);
-   grid("fused",125,37,31,22,5,4,violet,{shadow:shade});
-   wire("in_rgb","appearance.e","plus.n","hv");wire("in_depth","geometry.e","plus.s","hv");wire("out","plus.e","fused.w");
-   label("name",125,60,"Fused *F*",8.5)
- }else if(key==="residual"){
-   for(const [k,name,x,c] of [["observed","Observed *X*",24,blue],["prediction","Prediction *Y*",78.5,green],["residual","Residual *E*",133,violet]]){
-     grid(k,x,23,29,29,5,5,c,{shadow:shade});label(k+"_name",x,52,name,8.15)
-   }
-   label("minus",51,23,"−",13.2);label("equals",106,23,"=",13.2)
- }else if(key==="prototypes"){
-   grid("query",21,33,27,19,5,3,blue);
-   rect("bank",77,33,41,55,"#EDF2F6");
-   for(let i=0;i<4;i++)grid("proto"+i,77,15+12*i,29,7,6,1,i===2?warm:green);
-   grid("result",132,39,27,7,6,1,warm);
-   wire("search","query.e","bank.w");wire("retrieve","proto2.e","result.w");
-   label("q",21,65,"Query",8.2);label("k",77,68,"Prototypes",8.2);label("r",132,65,"Match",8.2)
- }else if(key==="paired"){
-   for(const [i,y,src,dst,first,last] of [[1,27,"A","B",blue,green],[2,64,"B","A",green,blue]]){
-     const k=String(i);
-     grid("source"+k,15,y,16,10,3,2,first);
-     label("sourceName"+k,15,y-12,"*F*_{"+src+"}",9);
-     rect("net"+k,51,y,35,15,"#DCECF4");
-     label("map"+k,51,y,"*M*_{"+src+"→"+dst+"}",9.45);
-     grid("pred"+k,87,y,16,10,3,2,last,{shadow:shade});
-     dot("compare"+k,117,y,12,"#FFFFFF",{stroke:ink,lw:.8});label("d"+k,117,y,"*d*",10);
-     label("target"+k,117,y-17,"*F*_{"+dst+"}",9);
-     label("res"+k,152,y,"*D*_{"+src+"→"+dst+"}",9.5);
-     wire("to_net"+k,"source"+k+".e","net"+k+".w");wire("to_pred"+k,"net"+k+".e","pred"+k+".w");
-     wire("score"+k,"pred"+k+".e","compare"+k+".w","direct",{gap:[2.4,1.3]});
-     wire("target_in"+k,"target"+k+".s","compare"+k+".n","direct",{gap:1,arrow:2.8});
-     wire("result"+k,"compare"+k+".e","res"+k+".w")
-   }
- }else if(key==="gating"){
-   label("raw",10,41,"*X*",10.6);dot("branch",24,41,2.2,ink);
-   wire("split","raw.e","branch.c","direct",{arrow:0});
-   rect("local",59,19,46,20,"#DAECF6");label("localName",59,19,"Features",8.45);
-   rect("global",59,63,46,20,mint);label("globalName",59,63,"Context",8.45);
-   wire("localInput","branch.c","local.w","vh");wire("globalInput","branch.c","global.w","vh");
-   dot("apply",116,19,13,"#FFFFFF",{stroke:ink,lw:.8});label("product",116,19,"×",11);
-   rect("gate",116,45,30,13,"#F1D9B6");label("gateName",116,45,"Gate",8.5);
-   dot("tap",116,63,2.2,ink);label("score",155,63,"State *h*",8.6);
-   label("map",155,19,"Output *Y*",8.6);
-   wire("to_map","local.e","apply.w");wire("to_gate","tap.c","gate.s");
-   wire("to_score","global.e","tap.c","direct",{arrow:0});
-   wire("gate_input","gate.n","apply.s");wire("score_out","tap.c","score.w");wire("map_out","apply.e","map.w")
- }else if(key==="sample"){
-   grid("input",22,32,31,48,5,6,blue,{selected:[2,5],highlight:warm});
-   grid("picked",74,32,27,16,5,2,warm);
-   wire("a","input--r2c5.e","picked--r1c1.w","x",{stroke:"#A96229"});
-   wire("b","input--r5c5.e","picked--r2c1.w","x",{stroke:"#A96229"});
-   rect("fit",137,32,56,26,mint);wire("learn","picked.e","fit.w");
-   label("action",137,32,"Mean",9.3,{bold:true});
-   label("all",22,66,"All rows",8.3);label("sub",74,66,"Sample",8.3);label("shared",137,66,"Mean *z*",8.3)
- }
- return {nodes,root}
+ const nodes=copy(BASIC_KITS.find(t=>t.meta[0]===key).nodes);
+ for(const node of nodes)for(const attr of ["id","parent","a","b"])if(node[attr])node[attr]=base+node[attr].slice(4);
+ return {nodes,root:nodes[0]}
 }
 function kitPreview(name){
  const {nodes,root}=makeKit(name,"pv_"+name);

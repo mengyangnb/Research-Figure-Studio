@@ -1,4 +1,4 @@
-// a043c2ef74a2389d920b11651594bdc906993b982d2a97120f69f7aac7773fc0
+// 061fe1850ddfc1e65529d63c36d20a8e846260f8b6af2fc84d5533579864c4bb
 var _pyfunc_abs = Math.abs;
 var _pyfunc_int = function (x, base) { // nargs: 1 2
     if(base !== undefined) return parseInt(x, base);
@@ -71,6 +71,26 @@ var _pyfunc_truthy = function (v) {
 var _pymeth_append = function (x) { // nargs: 1
     if (!Array.isArray(this)) return this.append.apply(this, arguments);
     this.push(x);
+};
+var _pymeth_count = function (x, start, stop) { // nargs: 1 2 3
+    start = (start === undefined) ? 0 : start;
+    stop = (stop === undefined) ? this.length : stop;
+    start = Math.max(0, ((start < 0) ? this.length + start : start));
+    stop = Math.min(this.length, ((stop < 0) ? this.length + stop : stop));
+    if (Array.isArray(this)) {
+        var count = 0;
+        for (var i=0; i<this.length; i++) {
+            if (_pyfunc_op_equals(this[i], x)) {count+=1;}
+        } return count;
+    } else if (this.constructor == String) {
+        var count = 0, i = start;
+        while (i >= 0 && i < stop) {
+            i = this.indexOf(x, i);
+            if (i < 0) break;
+            count += 1;
+            i += Math.max(1, x.length);
+        } return count;
+    } else return this.count.apply(this, arguments);
 };
 var _pymeth_extend = function (x) { // nargs: 1
     if (!Array.isArray(this)) return this.extend.apply(this, arguments);
@@ -185,7 +205,7 @@ var _pymeth_upper = function () { // nargs: 0
     if (this.constructor !== String) return this.upper.apply(this, arguments);
     return this.toUpperCase();
 };
-var anchor, art_ink, as_pdf, as_svg, connector, coordtext, crossing_point, ellipse_path, esc, flow_advice, getsize, group_svg, ink, label_line, label_parts, layout_review, merged, mix, num, pdf_color, pdf_font, pdf_image, pdf_path, pdfadd, pdfref, pdfstream, position, put, quad, render_model, rich_tokens, segment_hits_label, shapes, vector_parts, vector_piece;
+var anchor, art_ink, as_pdf, as_svg, background_level, connector, coordtext, crossing_point, ellipse_path, esc, flow_advice, getsize, group_svg, ink, inspect_connections, inspector_read, inspector_value, label_line, label_parts, layout_review, merged, mix, num, operator_inputs, pdf_color, pdf_font, pdf_image, pdf_path, pdfadd, pdfref, pdfstream, port_review, position, put, quad, reading_box, reading_review, render_model, rich_tokens, segment_hits_label, shapes, vector_parts, vector_piece, witness_fill;
 num = function flx_num (x) {
     var a, s;
     a = _pyfunc_int(((_pyfunc_op_mult(_pyfunc_abs(x), 10000)) + 0.50000002));
@@ -1320,5 +1340,698 @@ flow_advice = function flx_flow_advice (doc, scene) {
         }
     }
     return reports;
+};
+
+inspector_value = function flx_inspector_value (doc, node, key) {
+    if (_pyfunc_op_equals(key, "font")) {
+        return _pymeth_get.call(node, "font", doc["font"]);
+    }
+    if (_pyfunc_op_equals(key, "size")) {
+        return getsize(doc, _pymeth_get.call(node, key, "body"));
+    }
+    if (_pyfunc_op_equals(key, "bold")) {
+        return _pymeth_get.call(node, "bold", false);
+    }
+    if (_pyfunc_op_equals(key, "lw")) {
+        return _pymeth_get.call(node, key, ((_pyfunc_op_contains(node["kind"], ["link", "path"]))? (0.8) : (0.5)));
+    }
+    if (_pyfunc_op_equals(key, "color")) {
+        return _pymeth_upper.call(((ink(doc, _pymeth_get.call(node, key, "#000000")))));
+    }
+    if (_pyfunc_op_equals(key, "fill")) {
+        return _pymeth_upper.call(((ink(doc, _pymeth_get.call(node, key, "#ffffff")))));
+    }
+    return _pymeth_upper.call(((ink(doc, _pymeth_get.call(node, key, "")))));
+};
+
+inspector_read = function flx_inspector_read (doc, scene) {
+    var after, arrangement, before, bounds, captions, d, delta, explicit, family, field, g, groups, ids, inside_taper, j, k, keys, length, n, others, p, pads, ref, refs, results, rule, rules, sets, stub78_seq, stub79_itr, stub80_seq, stub81_itr, stub82_seq, stub83_itr, stub84_seq, stub85_itr, stub86_seq, stub87_itr, stub88_seq, stub89_itr, stub90_seq, stub91_itr, stub92_seq, stub93_itr, tag, visible;
+    visible = ({});
+    results = [];
+    bounds = [];
+    explicit = [];
+    refs = ({});
+    captions = [];
+    stub78_seq = doc["nodes"];
+    if ((typeof stub78_seq === "object") && (!Array.isArray(stub78_seq))) { stub78_seq = Object.keys(stub78_seq);}
+    for (stub79_itr = 0; stub79_itr < stub78_seq.length; stub79_itr += 1) {
+        d = stub78_seq[stub79_itr];
+        if (_pyfunc_truthy(_pymeth_get.call(d, "hidden", false))) {
+            continue;
+        }
+        k = d["id"];
+        visible[k] = d;
+        g = scene["groups"][k];
+        if ((!_pyfunc_truthy(_pymeth_get.call(d, "frameGroup", false)))) {
+            bounds = merged(bounds, g["box"]);
+        }
+        if (_pyfunc_op_equals(d["kind"], "label")) {
+            _pymeth_append.call(captions, k);
+        }
+        family = _pymeth_get.call(d, "styleGroup", "");
+        if (_pyfunc_truthy(family)) {
+            tag = (d["kind"] + "_") + family;
+            if ((!_pyfunc_op_contains(tag, refs))) {
+                refs[tag] = [];
+            }
+            _pymeth_append.call(refs[tag], k);
+        }
+        if (_pyfunc_op_equals(d["kind"], "link")) {
+            pads = _pymeth_get.call(d, "gap", 1.2);
+            if ((!Array.isArray(pads))) {
+                pads = [pads, pads];
+            }
+            if ((Math.max(pads[0], pads[1]) > (Math.max(5, (_pyfunc_op_mult(_pymeth_get.call(d, "arrow", 3.4), 1.8)))))) {
+                _pymeth_append.call(results, ([k, "gap", "", "", Math.max(pads[0], pads[1])]));
+            }
+        }
+    }
+    groups = scene["groups"];
+    rules = _pymeth_get.call(doc, "inspection", []);
+    sets = [];
+    arrangement = _pymeth_get.call(((_pymeth_get.call(doc, "publication", ({})))), "at", 0);
+    stub80_seq = rules;
+    if ((typeof stub80_seq === "object") && (!Array.isArray(stub80_seq))) { stub80_seq = Object.keys(stub80_seq);}
+    for (stub81_itr = 0; stub81_itr < stub80_seq.length; stub81_itr += 1) {
+        rule = stub80_seq[stub81_itr];
+        if ((_pyfunc_op_equals(_pymeth_get.call(rule, "layout", arrangement), arrangement))) {
+            _pymeth_append.call(sets, rule);
+        }
+    }
+    stub82_seq = refs;
+    if ((typeof stub82_seq === "object") && (!Array.isArray(stub82_seq))) { stub82_seq = Object.keys(stub82_seq);}
+    for (stub83_itr = 0; stub83_itr < stub82_seq.length; stub83_itr += 1) {
+        tag = stub82_seq[stub83_itr];
+        ids = refs[tag];
+        if ((ids.length > 1)) {
+            n = visible[ids[0]];
+            keys = ["fill", "stroke", "lw", "shadow"];
+            if (_pyfunc_op_equals(n["kind"], "label")) {
+                keys = ["font", "size", "color", "bold"];
+            }
+            if (_pyfunc_op_contains(n["kind"], ["path", "link"])) {
+                keys = ["stroke", "lw"];
+            }
+            _pymeth_append.call(sets, ({ids: ids, fields: keys}));
+        }
+    }
+    stub88_seq = sets;
+    if ((typeof stub88_seq === "object") && (!Array.isArray(stub88_seq))) { stub88_seq = Object.keys(stub88_seq);}
+    for (stub89_itr = 0; stub89_itr < stub88_seq.length; stub89_itr += 1) {
+        rule = stub88_seq[stub89_itr];
+        ids = rule["ids"];
+        if ((ids.length < 2)) {
+            continue;
+        }
+        ref = ids[0];
+        if ((!_pyfunc_op_contains(ref, visible))) {
+            continue;
+        }
+        stub86_seq = ids.slice(1);
+        if ((typeof stub86_seq === "object") && (!Array.isArray(stub86_seq))) { stub86_seq = Object.keys(stub86_seq);}
+        for (stub87_itr = 0; stub87_itr < stub86_seq.length; stub87_itr += 1) {
+            k = stub86_seq[stub87_itr];
+            if ((!_pyfunc_op_contains(k, visible))) {
+                _pymeth_append.call(results, [ref, "absent", k, "", 0]);
+                continue;
+            }
+            d = visible[k];
+            stub84_seq = rule["fields"];
+            if ((typeof stub84_seq === "object") && (!Array.isArray(stub84_seq))) { stub84_seq = Object.keys(stub84_seq);}
+            for (stub85_itr = 0; stub85_itr < stub84_seq.length; stub85_itr += 1) {
+                field = stub84_seq[stub85_itr];
+                if (_pyfunc_op_contains(field, ["x", "y"])) {
+                    _pymeth_append.call(explicit, ((k + ".") + field));
+                    delta = (groups[ref][field]) - (groups[k][field]);
+                    if ((_pyfunc_abs(delta) > 0.1)) {
+                        _pymeth_append.call(results, [k, "align", ref, field, delta]);
+                    }
+                } else if (_pyfunc_op_contains(field, ["stroke", "fill", "color", "font", "size", "bold", "lw", "shadow"])) {
+                    if ((!_pyfunc_op_equals(inspector_value(doc, d, field), inspector_value(doc, visible[ref], field)))) {
+                        _pymeth_append.call(results, [k, "style", ref, field, 0]);
+                    }
+                }
+            }
+        }
+    }
+    stub90_seq = captions;
+    if ((typeof stub90_seq === "object") && (!Array.isArray(stub90_seq))) { stub90_seq = Object.keys(stub90_seq);}
+    for (stub91_itr = 0; stub91_itr < stub90_seq.length; stub91_itr += 1) {
+        k = stub90_seq[stub91_itr];
+        d = visible[k];
+        ref = _pymeth_get.call(d, "parent", "");
+        if ((_pyfunc_op_contains(ref, visible) && ((!_pyfunc_op_contains((k + ".x"), explicit))) && ((_pyfunc_op_equals(_pymeth_get.call(d, "align", "middle"), "middle"))) && ((!_pyfunc_truthy(_pymeth_get.call(d, "freeLabel", false)))))) {
+            p = visible[ref];
+            if ((_pyfunc_op_contains(p["kind"], ["rect", "dot", "encoder", "image", "grid", "vector"]) && ((!_pyfunc_truthy(_pymeth_get.call(p, "frameGroup", false)))))) {
+                delta = (groups[ref]["x"]) - (groups[k]["x"]);
+                inside_taper = _pyfunc_op_equals(p["kind"], "encoder") && (((_pyfunc_abs(((groups[ref]["y"]) - (groups[k]["y"])))) < _pyfunc_op_mult(p["h"], 0.45)));
+                if ((((!_pyfunc_truthy(inside_taper))) && ((((0.28 <= _pyfunc_abs(delta))) && ((_pyfunc_abs(delta) <= (Math.min(3, _pyfunc_op_mult(p["w"], 0.18))))))))) {
+                    _pymeth_append.call(results, [k, "near", ref, "x", delta]);
+                }
+            }
+        }
+    }
+    if ((captions.length > 5)) {
+        others = [];
+        stub92_seq = captions;
+        if ((typeof stub92_seq === "object") && (!Array.isArray(stub92_seq))) { stub92_seq = Object.keys(stub92_seq);}
+        for (stub93_itr = 0; stub93_itr < stub92_seq.length; stub93_itr += 1) {
+            k = stub92_seq[stub93_itr];
+            if ((!_pyfunc_op_equals(_pymeth_get.call(visible[k], "font", doc["font"]), doc["font"]))) {
+                _pymeth_append.call(others, k);
+            }
+        }
+        if ((others.length == 1)) {
+            _pymeth_append.call(results, ([others[0], "face", "", "font", 0]));
+        }
+    }
+    if ((_pyfunc_truthy(bounds) && (visible.length > 5))) {
+        for (j = 0; j < 2; j += 1) {
+            length = (_pyfunc_op_equals(j, 0))? (doc["width"]) : (doc["height"]);
+            before = bounds[j];
+            after = length - bounds[j + 2];
+            if ((((Math.max(before, after) > _pyfunc_op_mult(0.13, length))) && (((_pyfunc_abs((before - after))) > _pyfunc_op_mult(0.09, length))))) {
+                _pymeth_append.call(results, ["", "margin", "", (_pyfunc_op_equals(j, 0))? ("x") : ("y"), _pyfunc_abs((before - after))]);
+            }
+        }
+    }
+    return results;
+};
+
+background_level = function flx_background_level (hexcode) {
+    var c, digits, j, rgb, stub94_seq, stub95_itr;
+    digits = "0123456789ABCDEF";
+    rgb = [];
+    stub94_seq = [1, 3, 5];
+    if ((typeof stub94_seq === "object") && (!Array.isArray(stub94_seq))) { stub94_seq = Object.keys(stub94_seq);}
+    for (stub95_itr = 0; stub95_itr < stub94_seq.length; stub95_itr += 1) {
+        j = stub94_seq[stub95_itr];
+        c = (_pyfunc_op_add((_pyfunc_op_mult((_pymeth_index.call(digits, _pymeth_upper.call(hexcode[j]))), 16)), (_pymeth_index.call(digits, _pymeth_upper.call(hexcode[j + 1]))))) / 255;
+        _pymeth_append.call(rgb, (((c <= 0.04045))? (c / 12.92) : (Math.pow(((c + 0.055) / 1.055), 2.4))));
+    }
+    return _pyfunc_op_add((_pyfunc_op_add(_pyfunc_op_mult(0.2126, rgb[0]), _pyfunc_op_mult(0.7152, rgb[1]))), _pyfunc_op_mult(0.0722, rgb[2]));
+};
+
+operator_inputs = function flx_operator_inputs (doc) {
+    var children, dest, dst, errors, n, rule, src, stub100_seq, stub101_itr, stub96_seq, stub97_itr, stub98_seq, stub99_itr, visible, wanted;
+    children = ({});
+    visible = ({});
+    stub96_seq = doc["nodes"];
+    if ((typeof stub96_seq === "object") && (!Array.isArray(stub96_seq))) { stub96_seq = Object.keys(stub96_seq);}
+    for (stub97_itr = 0; stub97_itr < stub96_seq.length; stub97_itr += 1) {
+        n = stub96_seq[stub97_itr];
+        if (_pyfunc_truthy(_pymeth_get.call(n, "hidden", false))) {
+            continue;
+        }
+        visible[n["id"]] = true;
+        if ((_pyfunc_op_equals(n["kind"], "link") && ((_pymeth_get.call(n, "arrow", 3.4) > 0)))) {
+            dst = _pymeth_split.call(((_pymeth_split.call(n["b"], ".")[0])), "--")[0];
+            src = _pymeth_split.call(((_pymeth_split.call(n["a"], ".")[0])), "--")[0];
+            if ((!_pyfunc_op_contains(dst, children))) {
+                children[dst] = [];
+            }
+            if ((!_pyfunc_op_contains(src, children[dst]))) {
+                _pymeth_append.call(children[dst], src);
+            }
+        }
+    }
+    errors = ({});
+    stub100_seq = _pymeth_get.call(((_pymeth_get.call(doc, "manuscript", ({})))), "checks", []);
+    if ((typeof stub100_seq === "object") && (!Array.isArray(stub100_seq))) { stub100_seq = Object.keys(stub100_seq);}
+    for (stub101_itr = 0; stub101_itr < stub100_seq.length; stub101_itr += 1) {
+        rule = stub100_seq[stub101_itr];
+        if (_pyfunc_op_contains("inputs", rule)) {
+            dest = rule["ids"][0];
+            stub98_seq = rule["inputs"];
+            if ((typeof stub98_seq === "object") && (!Array.isArray(stub98_seq))) { stub98_seq = Object.keys(stub98_seq);}
+            for (stub99_itr = 0; stub99_itr < stub98_seq.length; stub99_itr += 1) {
+                wanted = stub98_seq[stub99_itr];
+                if (_pyfunc_truthy(((!_pyfunc_op_contains(wanted, _pymeth_get.call(children, dest, [])))) || (!_pyfunc_op_contains(wanted, visible)))) {
+                    if ((!_pyfunc_op_contains(dest, errors))) {
+                        errors[dest] = [];
+                    }
+                    if ((!_pyfunc_op_contains(wanted, errors[dest]))) {
+                        _pymeth_append.call(errors[dest], wanted);
+                    }
+                }
+            }
+        }
+    }
+    return errors;
+};
+
+port_review = function flx_port_review (doc, scene) {
+    var component, dx, dy, end, n, nodes, path, port, ref, results, spec, stub102_seq, stub103_itr, stub104_seq, stub105_itr, stub106_seq, stub107_itr;
+    results = [];
+    nodes = ({});
+    stub102_seq = doc["nodes"];
+    if ((typeof stub102_seq === "object") && (!Array.isArray(stub102_seq))) { stub102_seq = Object.keys(stub102_seq);}
+    for (stub103_itr = 0; stub103_itr < stub102_seq.length; stub103_itr += 1) {
+        n = stub102_seq[stub103_itr];
+        nodes[n["id"]] = n;
+    }
+    stub106_seq = doc["nodes"];
+    if ((typeof stub106_seq === "object") && (!Array.isArray(stub106_seq))) { stub106_seq = Object.keys(stub106_seq);}
+    for (stub107_itr = 0; stub107_itr < stub106_seq.length; stub107_itr += 1) {
+        n = stub106_seq[stub107_itr];
+        if ((((!_pyfunc_op_equals(n["kind"], "link"))) || _pymeth_get.call(n, "hidden", false))) {
+            continue;
+        }
+        path = scene["groups"][n["id"]]["parts"][0]["pts"];
+        if ((path.length < 2)) {
+            continue;
+        }
+        stub104_seq = ["a", "b"];
+        if ((typeof stub104_seq === "object") && (!Array.isArray(stub104_seq))) { stub104_seq = Object.keys(stub104_seq);}
+        for (stub105_itr = 0; stub105_itr < stub104_seq.length; stub105_itr += 1) {
+            end = stub104_seq[stub105_itr];
+            port = _pymeth_split.call(n[end], ".");
+            ref = _pymeth_split.call(port[0], "--")[0];
+            spec = nodes[ref];
+            if (_pyfunc_truthy((_pyfunc_truthy(_pymeth_get.call(spec, "frameGroup", false))) || (_pyfunc_truthy(_pymeth_get.call(spec, "backplate", false))) || _pymeth_get.call(spec, "hidden", false))) {
+                continue;
+            }
+            if (_pyfunc_op_equals(end, "a")) {
+                dx = (path[1][0]) - (path[0][0]);
+                dy = (path[1][1]) - (path[0][1]);
+            } else {
+                dx = (path[path.length -2][0]) - (path[path.length -1][0]);
+                dy = (path[path.length -2][1]) - (path[path.length -1][1]);
+            }
+            component = 0;
+            if (_pyfunc_op_equals(port[1], "w")) {
+                component = -dx;
+            }
+            if (_pyfunc_op_equals(port[1], "e")) {
+                component = dx;
+            }
+            if (_pyfunc_op_equals(port[1], "n")) {
+                component = -dy;
+            }
+            if (_pyfunc_op_equals(port[1], "s")) {
+                component = dy;
+            }
+            if ((component < (-0.35))) {
+                _pymeth_append.call(results, ([n["id"], "inward", ref, (end + ".") + port[1], -component]));
+            }
+        }
+    }
+    return results;
+};
+
+inspect_connections = function flx_inspect_connections (doc, scene) {
+    var a, above, arriving, b, bb, below, bg, box, change, cohort, cost, covered, d, direct, fg, fill, g, groups, hint, items, j, k, kind, label, labels, links, matched, n, op, other, p, pair, parent, path, phrase, prev, pts, r, ratio, raw, ref, rhs, rx, ry, seen, shared, socket, solid, source, stub108_seq, stub109_itr, stub110_seq, stub111_itr, stub112_seq, stub113_itr, stub114_seq, stub115_itr, stub116_seq, stub117_itr, stub118_seq, stub119_itr, stub120_seq, stub121_itr, stub122_seq, stub123_itr, stub124_seq, stub125_itr, stub126_seq, stub127_itr, stub128_seq, stub129_itr, stub130_seq, stub131_itr, stub132_seq, stub133_itr, stub134_seq, stub135_itr, stub136_seq, stub137_itr, stub138_seq, stub139_itr, t, target, targets, token, wire, word, words, words_lower, ypos;
+    items = port_review(doc, scene);
+    solid = [];
+    links = [];
+    labels = [];
+    groups = scene["groups"];
+    arriving = ({});
+    shared = [];
+    stub108_seq = doc["nodes"];
+    if ((typeof stub108_seq === "object") && (!Array.isArray(stub108_seq))) { stub108_seq = Object.keys(stub108_seq);}
+    for (stub109_itr = 0; stub109_itr < stub108_seq.length; stub109_itr += 1) {
+        n = stub108_seq[stub109_itr];
+        if (_pyfunc_truthy(_pymeth_get.call(n, "hidden", false))) {
+            continue;
+        }
+        kind = n["kind"];
+        if (_pyfunc_op_equals(kind, "link")) {
+            _pymeth_append.call(links, n);
+            if ((_pymeth_get.call(n, "arrow", 3.4) > 0)) {
+                socket = _pymeth_split.call(n["b"], ".")[0];
+                if ((!_pyfunc_op_contains(socket, arriving))) {
+                    arriving[socket] = [];
+                }
+                _pymeth_append.call(arriving[socket], n);
+            }
+        }
+        if (_pyfunc_truthy(_pymeth_get.call(n, "sharedJunction", false))) {
+            _pymeth_append.call(shared, n["id"]);
+        }
+        if (_pyfunc_op_equals(kind, "label")) {
+            _pymeth_append.call(labels, n);
+        }
+        if ((_pyfunc_op_contains(kind, ["image", "grid", "encoder", "rect"]) && ((!_pyfunc_truthy(_pymeth_get.call(n, "frameGroup", false)))) && ((!_pyfunc_truthy(_pymeth_get.call(n, "backplate", false)))))) {
+            if ((_pyfunc_op_equals(kind, "rect") && ((!_pyfunc_truthy(_pymeth_get.call(n, "fill", "")))))) {
+                continue;
+            }
+            if ((((Math.min(n["w"], n["h"]) < 6)) || (_pyfunc_op_mult(n["w"], n["h"]) > (_pyfunc_op_mult(_pyfunc_op_mult(doc["width"], doc["height"]), 0.2))))) {
+                continue;
+            }
+            g = groups[n["id"]];
+            rx = _pyfunc_op_mult(n["w"], 0.5);
+            ry = _pyfunc_op_mult(n["h"], ((_pyfunc_op_equals(kind, "encoder"))? (0.29) : (0.5)));
+            box = [g["x"] - rx, g["y"] - ry, _pyfunc_op_add(g["x"], rx), _pyfunc_op_add(g["y"], ry)];
+            _pymeth_append.call(solid, [n, box]);
+        }
+    }
+    if (((_pyfunc_op_mult(_pyfunc_op_add(solid.length, labels.length), _pyfunc_op_add(links.length, labels.length))) > 350000)) {
+        return [["", "large", "", "", 0]];
+    }
+    stub114_seq = arriving;
+    if ((typeof stub114_seq === "object") && (!Array.isArray(stub114_seq))) { stub114_seq = Object.keys(stub114_seq);}
+    for (stub115_itr = 0; stub115_itr < stub114_seq.length; stub115_itr += 1) {
+        socket = stub114_seq[stub115_itr];
+        cohort = arriving[socket];
+        if (((cohort.length < 2) || (_pyfunc_op_contains((_pymeth_split.call(socket, "--")[0]), shared)))) {
+            continue;
+        }
+        seen = [];
+        stub112_seq = cohort;
+        if ((typeof stub112_seq === "object") && (!Array.isArray(stub112_seq))) { stub112_seq = Object.keys(stub112_seq);}
+        for (stub113_itr = 0; stub113_itr < stub112_seq.length; stub113_itr += 1) {
+            n = stub112_seq[stub113_itr];
+            op = _pymeth_get.call(n, "joinOp", "");
+            stub110_seq = seen;
+            if ((typeof stub110_seq === "object") && (!Array.isArray(stub110_seq))) { stub110_seq = Object.keys(stub110_seq);}
+            for (stub111_itr = 0; stub111_itr < stub110_seq.length; stub111_itr += 1) {
+                prev = stub110_seq[stub111_itr];
+                other = _pymeth_get.call(prev, "joinOp", "");
+                if ((_pyfunc_truthy(op) && _pyfunc_truthy(other) && ((!_pyfunc_op_equals(other, op))))) {
+                    _pymeth_append.call(items, ([n["id"], "operator", prev["id"], socket, 0]));
+                    break;
+                }
+                if ((((!(_pyfunc_truthy(op) && _pyfunc_truthy(other)))) && (_pyfunc_truthy(_pymeth_get.call(n, "dash", false))) && (_pyfunc_truthy(_pymeth_get.call(prev, "dash", false))) && ((!_pyfunc_op_equals(_pymeth_get.call(n, "stroke", ""), _pymeth_get.call(prev, "stroke", "")))))) {
+                    _pymeth_append.call(items, ([n["id"], "converge", prev["id"], socket, 0]));
+                    break;
+                }
+            }
+            if ((seen.length < 12)) {
+                _pymeth_append.call(seen, n);
+            }
+        }
+    }
+    stub118_seq = links;
+    if ((typeof stub118_seq === "object") && (!Array.isArray(stub118_seq))) { stub118_seq = Object.keys(stub118_seq);}
+    for (stub119_itr = 0; stub119_itr < stub118_seq.length; stub119_itr += 1) {
+        n = stub118_seq[stub119_itr];
+        k = n["id"];
+        pts = groups[k]["parts"][0]["pts"];
+        targets = [_pymeth_split.call(((_pymeth_split.call(n["a"], ".")[0])), "--")[0], _pymeth_split.call(((_pymeth_split.call(n["b"], ".")[0])), "--")[0]];
+        stub116_seq = solid;
+        if ((typeof stub116_seq === "object") && (!Array.isArray(stub116_seq))) { stub116_seq = Object.keys(stub116_seq);}
+        for (stub117_itr = 0; stub117_itr < stub116_seq.length; stub117_itr += 1) {
+            pair = stub116_seq[stub117_itr];
+            d = pair[0];
+            t = d["id"];
+            if (_pyfunc_op_contains(t, targets)) {
+                continue;
+            }
+            raw = pair[1];
+            bb = [raw[0] + 1.25, raw[1] + 1.25, raw[2] - 1.25, raw[3] - 1.25];
+            if (_pyfunc_truthy((_pyfunc_truthy(segment_hits_label(pts[0], pts[0], bb))) || segment_hits_label(pts[pts.length -1], pts[pts.length -1], bb))) {
+                continue;
+            }
+            for (j = 1; j < pts.length; j += 1) {
+                if (_pyfunc_truthy(segment_hits_label(pts[j - 1], pts[j], bb))) {
+                    _pymeth_append.call(items, [k, "through", t, "", 0]);
+                    break;
+                }
+            }
+        }
+    }
+    direct = ({});
+    stub120_seq = links;
+    if ((typeof stub120_seq === "object") && (!Array.isArray(stub120_seq))) { stub120_seq = Object.keys(stub120_seq);}
+    for (stub121_itr = 0; stub121_itr < stub120_seq.length; stub121_itr += 1) {
+        n = stub120_seq[stub121_itr];
+        if ((_pymeth_get.call(n, "arrow", 3.4) > 0)) {
+            target = _pymeth_split.call(((_pymeth_split.call(n["b"], ".")[0])), "--")[0];
+            source = _pymeth_split.call(((_pymeth_split.call(n["a"], ".")[0])), "--")[0];
+            if ((!_pyfunc_op_contains(target, direct))) {
+                direct[target] = [];
+            }
+            if ((!_pyfunc_op_contains(source, direct[target]))) {
+                _pymeth_append.call(direct[target], source);
+            }
+        }
+    }
+    stub138_seq = labels;
+    if ((typeof stub138_seq === "object") && (!Array.isArray(stub138_seq))) { stub138_seq = Object.keys(stub138_seq);}
+    for (stub139_itr = 0; stub139_itr < stub138_seq.length; stub139_itr += 1) {
+        n = stub138_seq[stub139_itr];
+        k = n["id"];
+        ref = _pymeth_get.call(n, "parent", "");
+        box = groups[k]["box"];
+        words_lower = _pymeth_lower.call(_pymeth_get.call(n, "text", ""));
+        if ((((!_pyfunc_truthy(_pymeth_get.call(n, "keepNote", false)))) && (words_lower.length < 65))) {
+            change = false;
+            stub122_seq = ["relative growth", "rate of change", "growth rate", "relative increase", "if improved", "\u76f8\u5bf9\u53d8\u5316", "\u589e\u957f\u7387", "\u53d8\u5316\u7387"];
+            if ((typeof stub122_seq === "object") && (!Array.isArray(stub122_seq))) { stub122_seq = Object.keys(stub122_seq);}
+            for (stub123_itr = 0; stub123_itr < stub122_seq.length; stub123_itr += 1) {
+                phrase = stub122_seq[stub123_itr];
+                if (_pyfunc_op_contains(phrase, words_lower)) {
+                    change = true;
+                }
+            }
+            if (_pyfunc_truthy(change)) {
+                stub124_seq = ["epoch", "batch", "relative to", "since", "from ", "t-", "t\u2212", "baseline", "\u57fa\u51c6", "\u524d\u4e00", "\u76f8\u90bb", "\u4e0a\u8f6e"];
+                if ((typeof stub124_seq === "object") && (!Array.isArray(stub124_seq))) { stub124_seq = Object.keys(stub124_seq);}
+                for (stub125_itr = 0; stub125_itr < stub124_seq.length; stub125_itr += 1) {
+                    hint = stub124_seq[stub125_itr];
+                    if (_pyfunc_op_contains(hint, words_lower)) {
+                        change = false;
+                    }
+                }
+                if (_pyfunc_truthy(change)) {
+                    _pymeth_append.call(items, [k, "basis", ref, "", 0]);
+                }
+            }
+        }
+        if ((_pyfunc_truthy(ref) && ((_pyfunc_op_equals((_pymeth_get.call(direct, ref, []).length), 1))) && ((!_pyfunc_truthy(_pymeth_get.call(n, "symbolic", false)))))) {
+            rhs = _pymeth_split.call(_pymeth_get.call(n, "text", ""), "=")[(_pymeth_split.call(_pymeth_get.call(n, "text", ""), "=")).length -1];
+            if (((_pyfunc_truthy(_pyfunc_op_contains("\u00b7", rhs) || _pyfunc_op_contains("\u2299", rhs) || _pyfunc_op_contains("\u00d7", rhs) || _pyfunc_op_contains("+", rhs))) && ((_pymeth_count.call(rhs, "*") >= 4)))) {
+                matched = ({});
+                covered = [];
+                stub126_seq = labels;
+                if ((typeof stub126_seq === "object") && (!Array.isArray(stub126_seq))) { stub126_seq = Object.keys(stub126_seq);}
+                for (stub127_itr = 0; stub127_itr < stub126_seq.length; stub127_itr += 1) {
+                    label = stub126_seq[stub127_itr];
+                    token = _pymeth_strip.call(_pymeth_get.call(label, "text", ""));
+                    parent = _pymeth_get.call(label, "parent", "");
+                    if ((_pyfunc_truthy(parent) && ((!_pyfunc_op_equals(parent, ref))) && (token.length == 3) && _pyfunc_op_equals(token[0], "*") && _pyfunc_op_equals(token[2], "*") && _pyfunc_op_contains(token, rhs) && _pyfunc_op_contains(parent, groups))) {
+                        if (_pyfunc_op_contains(parent, direct[ref])) {
+                            _pymeth_append.call(covered, token);
+                        } else {
+                            cost = _pyfunc_op_add((_pyfunc_abs(((groups[parent]["y"]) - (groups[ref]["y"])))), (_pyfunc_abs(((groups[parent]["x"]) - (groups[ref]["x"])))));
+                            if ((((!_pyfunc_op_contains(token, matched))) || (cost < (matched[token][0])))) {
+                                matched[token] = [cost, parent];
+                            }
+                        }
+                    }
+                }
+                stub128_seq = matched;
+                if ((typeof stub128_seq === "object") && (!Array.isArray(stub128_seq))) { stub128_seq = Object.keys(stub128_seq);}
+                for (stub129_itr = 0; stub129_itr < stub128_seq.length; stub129_itr += 1) {
+                    token = stub128_seq[stub129_itr];
+                    if ((!_pyfunc_op_contains(token, covered))) {
+                        _pymeth_append.call(items, ([k, "operand", matched[token][1], token[1], 0]));
+                        break;
+                    }
+                }
+            }
+        }
+        words = 0;
+        stub130_seq = _pymeth_split.call(_pymeth_get.call(n, "text", ""), " ");
+        if ((typeof stub130_seq === "object") && (!Array.isArray(stub130_seq))) { stub130_seq = Object.keys(stub130_seq);}
+        for (stub131_itr = 0; stub131_itr < stub130_seq.length; stub131_itr += 1) {
+            word = stub130_seq[stub131_itr];
+            if (((word.length > 1) && ((_pyfunc_op_contains(_pymeth_lower.call(word[0]), "abcdefghijklmnopqrstuvwxyz"))))) {
+                words += 1;
+            }
+        }
+        ypos = groups[k]["y"];
+        if (((words >= 5) && ((!_pyfunc_truthy(_pymeth_get.call(n, "bold", false)))) && ((!_pyfunc_truthy(_pymeth_get.call(n, "keepNote", false)))) && (((box[2] - box[0]) > _pyfunc_op_mult(doc["width"], 0.2))) && ((((_pyfunc_op_mult(doc["height"], 0.18) < ypos)) && ((ypos < _pyfunc_op_mult(doc["height"], 0.83))))))) {
+            above = false;
+            below = false;
+            stub132_seq = links;
+            if ((typeof stub132_seq === "object") && (!Array.isArray(stub132_seq))) { stub132_seq = Object.keys(stub132_seq);}
+            for (stub133_itr = 0; stub133_itr < stub132_seq.length; stub133_itr += 1) {
+                wire = stub132_seq[stub133_itr];
+                path = groups[wire["id"]]["parts"][0]["pts"];
+                for (j = 1; j < path.length; j += 1) {
+                    a = path[j - 1];
+                    b = path[j];
+                    if (((((_pyfunc_abs((a[1] - b[1]))) < 1)) && ((Math.max(a[0], b[0]) >= box[0])) && ((Math.min(a[0], b[0]) <= box[2])))) {
+                        if ((((0 < (ypos - a[1]))) && (((ypos - a[1]) < _pyfunc_op_mult(doc["height"], 0.23))))) {
+                            above = true;
+                        }
+                        if ((((0 < (a[1] - ypos))) && (((a[1] - ypos) < _pyfunc_op_mult(doc["height"], 0.23))))) {
+                            below = true;
+                        }
+                    }
+                }
+                if ((_pyfunc_truthy(above) && _pyfunc_truthy(below))) {
+                    _pymeth_append.call(items, [k, "corridor", "", "", words]);
+                    break;
+                }
+            }
+        }
+        if ((!_pyfunc_truthy(ref))) {
+            continue;
+        }
+        stub136_seq = solid;
+        if ((typeof stub136_seq === "object") && (!Array.isArray(stub136_seq))) { stub136_seq = Object.keys(stub136_seq);}
+        for (stub137_itr = 0; stub137_itr < stub136_seq.length; stub137_itr += 1) {
+            pair = stub136_seq[stub137_itr];
+            r = pair[0];
+            if ((((!_pyfunc_op_equals(ref, r["id"]))) || (!_pyfunc_op_contains(r["kind"], ["rect", "encoder"])))) {
+                continue;
+            }
+            b = pair[1];
+            if (((b[0] <= box[0]) && (b[1] <= box[1]) && (b[2] >= box[2]) && (b[3] >= box[3]))) {
+                fill = _pymeth_get.call(((_pymeth_get.call(((_pymeth_get.call(r, "parts", ({})))), "body", ({})))), "fill", _pymeth_get.call(r, "fill", ""));
+                if (_pyfunc_truthy(fill)) {
+                    bg = background_level(ink(doc, fill));
+                    stub134_seq = groups[k]["parts"];
+                    if ((typeof stub134_seq === "object") && (!Array.isArray(stub134_seq))) { stub134_seq = Object.keys(stub134_seq);}
+                    for (stub135_itr = 0; stub135_itr < stub134_seq.length; stub135_itr += 1) {
+                        p = stub134_seq[stub135_itr];
+                        if (_pyfunc_truthy(_pymeth_get.call(p, "color", ""))) {
+                            fg = background_level(p["color"]);
+                            ratio = (Math.max(bg, fg) + 0.05) / (Math.min(bg, fg) + 0.05);
+                            if ((ratio < 2.8)) {
+                                _pymeth_append.call(items, [k, "contrast", ref, "", ratio]);
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return items;
+};
+
+reading_box = function flx_reading_box (scene, name) {
+    var group, parts;
+    parts = _pymeth_split.call(name, "--");
+    group = _pymeth_get.call(scene["groups"], parts[0]);
+    if ((((!_pyfunc_truthy(group))) || (parts.length > 2))) {
+        return [];
+    }
+    if ((parts.length == 2)) {
+        return _pymeth_get.call(group["partbox"], parts[1], []);
+    }
+    return group["box"];
+};
+
+witness_fill = function flx_witness_fill (scene, name) {
+    var group, ids, key, p, stub140_seq, stub141_itr;
+    ids = _pymeth_split.call(name, "--");
+    group = _pymeth_get.call(scene["groups"], ids[0]);
+    if ((((!_pyfunc_truthy(group))) || (ids.length > 2))) {
+        return "";
+    }
+    key = ((ids.length > 1))? (ids[1]) : ("body");
+    if ((_pyfunc_op_equals(key, "frame") || _pyfunc_op_equals(key, "shadow"))) {
+        return "";
+    }
+    stub140_seq = group["parts"];
+    if ((typeof stub140_seq === "object") && (!Array.isArray(stub140_seq))) { stub140_seq = Object.keys(stub140_seq);}
+    for (stub141_itr = 0; stub141_itr < stub140_seq.length; stub141_itr += 1) {
+        p = stub140_seq[stub141_itr];
+        if ((((_pyfunc_op_equals(_pymeth_get.call(p, "part"), key))) && ((_pyfunc_op_contains(_pymeth_get.call(p, "kind"), ["dot", "rect", "path"]))))) {
+            return _pymeth_upper.call(_pymeth_get.call(p, "fill", ""));
+        }
+    }
+    return "";
+};
+
+reading_review = function flx_reading_review (doc, scene, reading) {
+    var box, color, complete, cue, dim, dist, dx, dy, first, hidden, key, last, marks, mid, n, notes, path, pos, prev, pt, question, span, stub142_seq, stub143_itr, stub144_seq, stub145_itr, stub146_seq, stub147_itr, stub148_seq, stub149_itr, stub150_seq, stub151_itr, stub152_seq, stub153_itr, stub154_seq, stub155_itr, targets, title;
+    notes = [];
+    hidden = ({});
+    stub142_seq = doc["nodes"];
+    if ((typeof stub142_seq === "object") && (!Array.isArray(stub142_seq))) { stub142_seq = Object.keys(stub142_seq);}
+    for (stub143_itr = 0; stub143_itr < stub142_seq.length; stub143_itr += 1) {
+        n = stub142_seq[stub143_itr];
+        if (_pyfunc_truthy(_pymeth_get.call(n, "hidden"))) {
+            hidden[n["id"]] = true;
+        }
+    }
+    stub154_seq = reading;
+    if ((typeof stub154_seq === "object") && (!Array.isArray(stub154_seq))) { stub154_seq = Object.keys(stub154_seq);}
+    for (stub155_itr = 0; stub155_itr < stub154_seq.length; stub155_itr += 1) {
+        cue = stub154_seq[stub155_itr];
+        path = _pymeth_get.call(cue, "path", []);
+        marks = _pymeth_get.call(cue, "mark", []);
+        targets = _pymeth_get.call(cue, "covers", []);
+        title = cue["name"];
+        complete = true;
+        question = _pymeth_get.call(cue, "test", ({}));
+        stub144_seq = _pyfunc_op_add((_pyfunc_op_add((_pyfunc_op_add(_pyfunc_op_add(path, marks), targets)), _pymeth_get.call(question, "show", []))), _pymeth_get.call(question, "compare", []));
+        if ((typeof stub144_seq === "object") && (!Array.isArray(stub144_seq))) { stub144_seq = Object.keys(stub144_seq);}
+        for (stub145_itr = 0; stub145_itr < stub144_seq.length; stub145_itr += 1) {
+            key = stub144_seq[stub145_itr];
+            if (_pyfunc_truthy(((_pyfunc_op_contains((_pymeth_split.call(key, "--")[0]), hidden))) || (!_pyfunc_truthy(reading_box(scene, key))))) {
+                _pymeth_append.call(notes, [title, "missing", key]);
+                complete = false;
+            }
+        }
+        if ((!_pyfunc_truthy(complete))) {
+            continue;
+        }
+        first = "";
+        stub146_seq = _pymeth_get.call(cue, "sameMark", []);
+        if ((typeof stub146_seq === "object") && (!Array.isArray(stub146_seq))) { stub146_seq = Object.keys(stub146_seq);}
+        for (stub147_itr = 0; stub147_itr < stub146_seq.length; stub147_itr += 1) {
+            mid = stub146_seq[stub147_itr];
+            color = witness_fill(scene, mid);
+            if ((!_pyfunc_truthy(color))) {
+                _pymeth_append.call(notes, [title, "noFill", mid]);
+            } else if ((_pyfunc_truthy(first) && ((!_pyfunc_op_equals(color, first))))) {
+                _pymeth_append.call(notes, [title, "differentInk", mid]);
+            } else if ((!_pyfunc_truthy(first))) {
+                first = color;
+            }
+        }
+        if (_pyfunc_truthy(marks)) {
+            span = [];
+            stub148_seq = marks;
+            if ((typeof stub148_seq === "object") && (!Array.isArray(stub148_seq))) { stub148_seq = Object.keys(stub148_seq);}
+            for (stub149_itr = 0; stub149_itr < stub148_seq.length; stub149_itr += 1) {
+                key = stub148_seq[stub149_itr];
+                span = merged(span, reading_box(scene, key));
+            }
+            dim = (((span[2] - span[0]) >= (span[3] - span[1])))? (0) : (1);
+            stub150_seq = targets;
+            if ((typeof stub150_seq === "object") && (!Array.isArray(stub150_seq))) { stub150_seq = Object.keys(stub150_seq);}
+            for (stub151_itr = 0; stub151_itr < stub150_seq.length; stub151_itr += 1) {
+                key = stub150_seq[stub151_itr];
+                box = reading_box(scene, key);
+                pos = _pyfunc_op_mult(_pyfunc_op_add(box[dim], box[dim + 2]), 0.5);
+                if ((((pos < (span[dim] - 2))) || (pos > (span[dim + 2] + 2)))) {
+                    _pymeth_append.call(notes, [title, "span", key]);
+                } else if (((((Math.min((_pyfunc_abs((box[1 - dim] - span[3 - dim]))), (_pyfunc_abs((span[1 - dim] - box[3 - dim]))))) > (Math.max(18, (_pyfunc_op_mult((box[3 - dim] - box[1 - dim]), 0.48)))))) && (((box[1 - dim] > span[3 - dim]) || (span[1 - dim] > box[3 - dim]))))) {
+                    _pymeth_append.call(notes, [title, "far", key]);
+                }
+            }
+        }
+        last = [];
+        prev = "";
+        stub152_seq = path;
+        if ((typeof stub152_seq === "object") && (!Array.isArray(stub152_seq))) { stub152_seq = Object.keys(stub152_seq);}
+        for (stub153_itr = 0; stub153_itr < stub152_seq.length; stub153_itr += 1) {
+            key = stub152_seq[stub153_itr];
+            box = reading_box(scene, key);
+            pt = [_pyfunc_op_mult(_pyfunc_op_add(box[0], box[2]), 0.5), _pyfunc_op_mult(_pyfunc_op_add(box[1], box[3]), 0.5)];
+            if (_pyfunc_truthy(last)) {
+                dx = pt[0] - last[0];
+                dy = pt[1] - last[1];
+                dist = Math.pow((_pyfunc_op_add(_pyfunc_op_mult(dx, dx), _pyfunc_op_mult(dy, dy))), 0.5);
+                if ((dist > (_pyfunc_op_mult(Math.max(doc["width"], doc["height"]), 0.55)))) {
+                    _pymeth_append.call(notes, [title, "jump", (prev + " \u2192 ") + key]);
+                }
+                if (((_pyfunc_truthy(_pymeth_get.call(cue, "forward", false))) && ((Math.max(dx, dy) < (_pyfunc_op_mult((Math.max(_pyfunc_abs(dx), _pyfunc_abs(dy))), 0.4)))) && (dist > 14))) {
+                    _pymeth_append.call(notes, [title, "back", (prev + " \u2192 ") + key]);
+                }
+            }
+            last = pt;
+            prev = key;
+        }
+    }
+    return notes;
 };
 

@@ -113,6 +113,39 @@ class StudioTests(unittest.TestCase):
         nxt["doc"]["colors"]["selected"]="#503010"
         self.assertCountEqual(handoff.preserved(first,nxt),["pool.x","input.parts.r2c3.fill","$document.colors.selected"])
 
+    def test_handoff_pin_is_visual_and_survives_reparent_and_palette_changes(self):
+        base=deepcopy(self.obj)
+        base["doc"]["journal"]={"pins":{"input":["parts.r1c2.*"]}}
+        def alter(fn):
+            after=deepcopy(base)
+            nodes={n["id"]:n for n in after["doc"]["nodes"]}
+            fn(nodes,after["doc"])
+            return handoff.preserved(base,after)
+        ids=["input.parts.r1c2.*"]
+        self.assertEqual(alter(lambda n,d:n["input"].update(x=n["input"]["x"]+1)),ids)
+        self.assertEqual(alter(lambda n,d:d["colors"].update(feature="#F7892C")),ids)
+        self.assertEqual(alter(lambda n,d:d.pop("journal")),ids)
+        self.assertEqual(alter(lambda n,d:n["input"].update(parts={"r1c2":{"fill":"#AA7733"}})),ids)
+        self.assertEqual(alter(lambda n,d:n["input"].update(parts={"r1c3":{"fill":"#AA7733"}})),[])
+        self.assertEqual(alter(lambda n,d:n["pool"].update(y=34)),[])
+
+    def test_handoff_child_inherited_order_and_manual_fields(self):
+        base=deepcopy(self.obj)
+        base["doc"]["journal"]={"rounds":[{"what":{"pool_label":["x"]}}]}
+        after=deepcopy(base)
+        nodes={n["id"]:n for n in after["doc"]["nodes"]}
+        nodes["pool"]["x"]+=4
+        self.assertEqual(handoff.preserved(base,after),["pool_label.x"])
+        after=deepcopy(base)
+        next(n for n in after["doc"]["nodes"] if n["id"]=="pool")["y"]+=4
+        self.assertEqual(handoff.preserved(base,after),[])
+        base["authorEdits"]={"pool_label":["x"],"input":["fill"]}
+        after=deepcopy(base)
+        after["doc"]["colors"]["feature"]="#FF8899"
+        self.assertEqual(handoff.preserved(base,after),["input.fill"])
+        after=deepcopy(base);after["doc"]["nodes"]=[n for n in base["doc"]["nodes"] if n["id"]!="pool_label"]
+        self.assertEqual(handoff.preserved(base,after),["pool_label.x"])
+
     def test_data_block_never_executed(self):
         payload={"doc":self.doc,"resources":{"pictures":{},"families":[]}}
         self.nodes["pool_label"]["text"]="A & B </script><b>demo</b>"

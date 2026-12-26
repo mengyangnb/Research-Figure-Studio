@@ -18,6 +18,7 @@
  <div class="push"></div>
  <div class="bar history"><button data-act="undo" id="undo" title="撤销 ⌘ Z" data-icon="Undo2"></button><button data-act="redo" id="redo" title="重做 ⇧ ⌘ Z" data-icon="Redo2"></button></div>
  <span class="rule"></span>
+ <button data-act="talk" id="talk" title="逐层讲解并导出离线演示" data-icon="PanelsTopLeft">讲解</button>
  <button data-act="save" class="outline" id="save" title="另存可继续编辑的 HTML 文件 · ⌘ S" data-icon="Save">保存编辑版</button>
  <div class="exports" aria-label="导出">
    <button id="py" data-act="py" title="导出可独立运行的 Python 源码">.py</button>
@@ -40,6 +41,8 @@
     <button data-act="picture" data-icon="Image" title="插入本地 PNG 或 JPEG 原图">图片</button>
     <span class="rule"></span>
     <button data-act="library" id="library" data-icon="LayoutGrid" title="科研组件库">组件</button>
+    <button id="editions" data-act="editions" data-icon="Columns2" title="并排比较原生构图、借用局部并参考领域分布">构图</button>
+    <button data-act="design" id="design" data-icon="Waypoints" title="按研究机制选择构图和可编辑组件">画法</button>
     <button data-act="arrange" id="arrange" data-icon="Group" title="编组、局部重排与智能缩放">选区设计</button>
     <button data-act="publish" id="publish" data-icon="PanelsTopLeft" title="单栏和双栏排版">投稿排版</button>
     <div class="push"></div>
@@ -79,6 +82,7 @@
      <div class="push"></div>
      <button id="aiDiff" title="显示这一次实际修改的属性与前后值" data-act="diffAI" hidden>改动明细</button>
      <button id="aiUndo" data-act="undoAI" hidden>撤销本次</button>
+     <button id="journal" data-act="journal" title="多轮修改保护与覆盖核对" data-icon="History">修改记录</button>
      <button id="aiExamples" data-act="examplesAI" data-icon="List">指令示例</button>
     </div>
    </div>
@@ -90,7 +94,7 @@
    <button data-act="fit" title="适应窗口 0" data-icon="Scan"></button>
    <span class="rule"></span>
    <button id="snap" class="on" data-act="snap" title="切换对齐吸附。拖动时按 Alt 暂时关闭" data-icon="Magnet">吸附</button>
-   <span id="status">双击改文字或格子 · 按住 Shift 多选</span>
+   <span id="status">双击改细节 · 右击选下层 · Shift 多选</span>
    <span class="push"></span>
    <button data-act="check" id="checks" title="定位可能影响投稿的图面问题"></button>
   </footer>
@@ -105,6 +109,8 @@
 <input type="file" id="picture" accept="image/png,image/jpeg" hidden>
 <input id="loadDoc" type="file" hidden accept=".html,text/html">
 <input id="loadPaper" type="file" hidden accept=".tex,.md,.txt,text/plain">
+<input type="file" id="loadStyle" accept=".json,application/json" hidden>
+<input type="file" id="verifyFile" hidden>
 <noscript>请用启用 JavaScript 的浏览器打开这个离线编辑页。</noscript>
 <script id="payload" type="application/json">__STUDIO_PAYLOAD__</script>
 <script id="python" type="text/plain">/*{COREPY}*/</script>

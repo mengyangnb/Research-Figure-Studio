@@ -88,17 +88,19 @@ def safe_json(data):
 
 
 def template():
-    from illustrate import presets
+    from kits import basic
     from materials import catalogue
+    readings={k:{f:r[f] for f in ('label','lesson','watch','recipes')}
+              for k,r in json.loads(read(ROOT/'readings.json')).items()}
     src=read(ROOT/'frame.html')
     core=read(ROOT/'drawing.py')
     compiled=read(ROOT/'drawing.js')
     if not compiled.startswith("// "+sha256(core.encode()).hexdigest()+"\n"):
         raise ValueError("Recompile drawing.py with compile_core.py before distribution")
     licenses="\n".join(read(ROOT/k) for k in ("PSCRIPT-LICENSE.txt","LUCIDE-LICENSE.txt"))
-    for marker,payload in [('STYLE',read(ROOT/'style.css')+"\n"+read(ROOT/'studio.css')),('COREPY',core),
+    for marker,payload in [('STYLE',read(ROOT/'style.css')+"\n"+read(ROOT/'studio.css')+"\n"+read(ROOT/'features.css')),('COREPY',core),
                            ('PY_RUNTIME',read(ROOT/'standalone.py')),
-                           ('APP','const DL_MATERIALS='+safe_json(catalogue())+', ART_KITS='+safe_json(presets())+';\n'+'\n'.join(read(ROOT/k) for k in ['state.js','panel.js','interact.js','compose.js','library.js','overview.js','publish.js','figure_ai.js','export.js'])),
+                           ('APP','const STUDIO_ATLAS='+safe_json(json.loads(read(ROOT/'atlas.json')))+', FIGURE_READINGS='+safe_json(readings)+', FIGURE_DESIGNS='+safe_json(json.loads(read(ROOT/'designs.json')))+', DL_MATERIALS='+safe_json(catalogue())+', BASIC_KITS='+safe_json(basic())+';\n'+'\n'.join(read(ROOT/k) for k in ['state.js','panel.js','interact.js','compose.js','library.js','overview.js','publish.js','ledger.js','ink.js','witness.js','trace.js','editions.js','figure_ai.js','features.js','evidence.js','inspector.js','styles.js','talk.js','export.js'])),
                            ('ICONS',read(ROOT/'icons.json')),('COREJS','/*\n'+licenses+'\n*/\n'+compiled)]:
         if "</script" in payload.lower():raise ValueError("Unsafe script end in "+marker)
         src=src.replace('/*{'+marker+'}*/',payload)
@@ -172,7 +174,8 @@ def build(args):
         from paper import manuscript
         rules=json.loads(read(args.bindings)) if args.bindings else None
         doc["manuscript"]=manuscript(doc,args.paper,rules)
-        checks=doc["manuscript"]["checks"]
+        from evidence import bind
+        checks=bind(doc,getattr(args,"code_root",None),getattr(args,"code_excerpts",False))
         missing=[r["name"] for r in checks if not r["excerpt"]]
         print("Manuscript excerpts",len(checks)-len(missing),"of",len(checks))
         for name in missing:print("Unlocated manuscript reference:",name)
@@ -186,6 +189,21 @@ def build(args):
     if getattr(args,"single_layout",None):
         from paper import add_layout
         add_layout(doc,json.loads(read(args.single_layout)))
+    if getattr(args,"talk",None):
+        doc["talk"]=json.loads(read(args.talk))
+        available={n["id"] for n in doc["nodes"] if not n.get("hidden")}
+        seen=set()
+        if not isinstance(doc["talk"],list) or not 1<=len(doc["talk"])<=24:raise ValueError("Provide 1 to 24 talk steps")
+        for step in doc["talk"]:
+            if not isinstance(step.get("title"),str) or not isinstance(step.get("note",""),str) or not isinstance(step.get("ids"),list) or not step["ids"]:
+                raise ValueError("Give every step a title, optional public note and visible IDs")
+            for k in step["ids"]:
+                if k in seen or k not in available:raise ValueError("Duplicate, unknown or hidden talk ID: "+k)
+                seen.add(k)
+    if getattr(args,"designs",None):
+        suggestions=json.loads(read(args.designs))["designs"]
+        keys={r["id"] for r in json.loads(read(ROOT/"designs.json"))}
+        doc["designs"]=[r["id"] for r in suggestions if r["id"] in keys][:6]
     ids=set()
     pictures={}
     path=args.root or args.source.parent
@@ -223,8 +241,32 @@ def build(args):
         if face in resources["families"]:doc["font"]="f"+str(resources["families"].index(face))
         elif not args.allow_substitute:raise ValueError(f"Missing original face {face}. Supply --font-config or --allow-substitute.")
         if face==fonts[doc["font"]+"0"]["family"]: recover_overrides(doc,source,fonts)
+    if getattr(args,"style",None):
+        from stylebook import apply
+        snapshot=set(map(tuple,drawing.layout_review(doc,render_model(doc,fonts))))
+        changes_style=apply(doc,json.loads(read(args.style)),resources["families"])
+        introduced=[t for t in drawing.layout_review(doc,render_model(doc,fonts)) if tuple(t) not in snapshot]
+        if introduced:raise ValueError("Style introduces layout warnings. Review in the editor: "+str(introduced[:4]))
+        print("Applied style fields:",[v[0] for v in changes_style])
+    if getattr(args,"plans",None):
+        from editions import propose
+        profile=json.loads(read(args.profile)) if getattr(args,"profile",None) else None
+        plan=json.loads(read(args.plans))
+        propose(doc,fonts,plan,profile)
+    from preflight import validate as check_evidence
+    check_evidence(doc,getattr(args,"strict_evidence",False))
     scene=render_model(doc,fonts)
     notices=drawing.layout_review(doc,scene)
+    for target,missing_inputs in drawing.operator_inputs(doc).items():
+        print("Check inputs",target,"needs a direct arrow from",", ".join(missing_inputs))
+    for key,kind,ref,field,delta in drawing.inspector_read(doc,scene)+drawing.inspect_connections(doc,scene):
+        tip={"inward":"An edge folds into its own socket. Review the port side, not the flow direction.",
+             "basis":"Specify the comparison baseline and its time or group.",
+             "operand":"A variable in the formula may have no visible input path. Check the source.",
+             "corridor":"Shorten an interposed sentence or move it into the caption.",
+             "operator":"Different operations share a single port. Check the math.",
+             "converge":"Different dashed feeds share a port. Check alternative operations."}.get(kind,"")
+        print("Suggest",key,kind,ref,field,round(delta,3),tip)
     for key,warning,detail in notices:
         if warning in ("glyph","anchor"):raise ValueError(f"{key}: {warning} {detail}. Supply fonts or repair links.")
         print("Check",key,warning,detail)
@@ -284,7 +326,15 @@ if __name__=="__main__":
     p.add_argument("--paper",type=Path,help="Local .tex, .txt, .md, .docx or .pdf for a consistency panel")
     p.add_argument("--overview",type=Path,help="Optional local caption, heading IDs and comparison groups for thumbnail review")
     p.add_argument("--bindings",type=Path,help="JSON list mapping object IDs to manuscript evidence")
+    p.add_argument("--code-root",type=Path,help="Approved local folder for code references in --bindings")
+    p.add_argument("--code-excerpts",action="store_true",help="Embed short code excerpts in editable HTML / Python (private)")
+    p.add_argument("--style",type=Path,help="Apply a local approved .style.json, same roles only")
+    p.add_argument("--talk",type=Path,help="JSON presentation steps with title, ids and optional public note")
+    p.add_argument("--designs",type=Path,help="discover.py results.json, only design IDs will be embedded")
     p.add_argument("--single-layout",type=Path,help="Optional narrow-column geometry profile")
+    p.add_argument("--plans",type=Path,help="Compare three native compositions using named blocks")
+    p.add_argument("--profile",type=Path,help="Local reference profile.json from scripts/atlas.py learn")
+    p.add_argument("--strict-evidence",action="store_true",help="Require explicit and matched manuscript bindings at both print widths")
     p.add_argument("--strict-layout",action="store_true",help="Fail on any layout notice after reporting it")
     p.add_argument("--proof",action="store_true",help="Also emit stand-alone .py, live-text .svg and .pdf")
     p.add_argument("--select",help="Initial selection in the UI")

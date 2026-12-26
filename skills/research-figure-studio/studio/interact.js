@@ -26,7 +26,7 @@ function setTool(next){
  if(comparing)return;
  mode=next;pendingLink=null;dropKit="";
  all("[data-mode]").forEach(b=>b.classList.toggle("on",b.dataset.mode===mode));
- $("status").textContent=({select:"双击改文字、格子或插图细节 · 按住 Shift 多选",hand:"拖动画布 · 双指缩放",link:"单击起点对象，再选择终点",label:"在画布上单击，输入文字",grid:"在画布上单击，添加矩阵",rect:"在画布上单击，添加矩形"})[mode];
+ $("status").textContent=({select:"双击改细节 · 右击选下层 · Shift 多选",hand:"拖动画布 · 双指缩放",link:"单击起点对象，再选择终点",label:"在画布上单击，输入文字",grid:"在画布上单击，添加矩阵",rect:"在画布上单击，添加矩形"})[mode];
  stage.style.cursor=mode==="hand"?"grab":mode==="select"?"default":"crosshair";drawSelection()
 }
 function xy(e){let r=paper.getBoundingClientRect();return [(e.clientX-r.x)/ratio,(e.clientY-r.y)/ratio]}
@@ -53,7 +53,7 @@ function inMark(a,p){
  }
  return inside
 }
-function pick(p,exclude="",ignoreLinks=false){
+function pick(p,exclude="",ignoreLinks=false,layers=null){
  const items=current.nodes;
  for(let i=items.length-1;i>=0;i--){
     const n=items[i],g=geom(n.id);
@@ -62,17 +62,58 @@ function pick(p,exclude="",ignoreLinks=false){
       const a=g.parts[j];
       if(a.part==="shadow")continue;
       if(a.kind==="path"&&!a.fill){
-        if(a.pts.slice(1).some((e,k)=>distance(p,a.pts[k],e)<Math.max(a.lw,4.2/ratio))||a.tip?.length&&hit([a.tip[0][0]-1,a.tip[0][1]-1,a.tip[0][0]+1,a.tip[0][1]+1],p))return {node:n,part:a.part};
+        if(a.pts.slice(1).some((e,k)=>distance(p,a.pts[k],e)<Math.max(a.lw,4.2/ratio))||a.tip?.length&&hit([a.tip[0][0]-1,a.tip[0][1]-1,a.tip[0][0]+1,a.tip[0][1]+1],p)){
+          if(!layers)return {node:n,part:a.part};
+          layers.push({node:n,part:a.part,piece:a})
+        }
         continue
       }
       if(n.kind==="vector"&&!inMark(a,p))continue;
       if(a.part==="frame"&&hit(a.box,p,-1/ratio))continue;
-      if(hit(a.box,p,a.kind==="text"?1.6/ratio:0))return {node:n,part:a.part}
+      if(hit(a.box,p,a.kind==="text"?1.6/ratio:0)){
+        if(!layers)return {node:n,part:a.part};
+        if(!n.frameGroup&&a.part!=="frame"&&(!["dot","rect"].includes(a.kind)||inMark(a,p)))
+          layers.push({node:n,part:a.part,piece:a})
+      }
     }
-    if(["grid","label"].includes(n.kind)&&hit(g.box,p))return {node:n,part:""}
+    if(!layers&&["grid","label"].includes(n.kind)&&hit(g.box,p))return {node:n,part:""}
  }
  return null
 }
+function layersAt(p){
+ const layers=[],seen=new Set();
+ pick(p,"",false,layers);
+ return layers.filter(t=>{
+   const key=t.node.id+"--"+t.part;
+   if(seen.has(key))return false;
+   seen.add(key);return true
+ })
+}
+function selectableMark({node,part}){
+ return (node.kind==="grid"&&/^r\d+c\d+$/.test(part))||(node.kind==="vector"&&part!=="frame"&&part!=="shadow")
+}
+function chooseAtPoint(entries){
+ const list=entries.map(({node:n,part:k,piece:a},i)=>{
+   const partName=n.kind==="grid"?k.replace(/^r(\d+)c(\d+)$/,"第 $1 行 · 第 $2 列"):n.kind==="vector"?k:"";
+   const color=[a.fill,a.color,a.stroke].find(v=>/^#[0-9a-f]{6}$/i.test(v||""))||"#FFFFFF";
+   return '<button class="hitTarget" data-hit-index="'+i+'" '+(n.locked?'disabled':'')+'>'+
+      '<i style="background:'+color+'"></i><span><b>'+h(titleOf(n)||n.id)+'</b>'+
+      '<small>'+h([kindName[n.kind],partName,n.id,n.locked?"已锁定":""].filter(Boolean).join("　"))+
+      '</small></span>'+icon("ChevronRight")+'</button>'
+ }).join("");
+ showDialog("选择这里的图层",note("由上到下排列。直接双击修改文字，按住 Alt 双击选下面的格子或插图细节。")+
+   '<div class="hitList">'+list+'</div>');
+ for(const btn of all("[data-hit-index]",$("dialogBody")))btn.onclick=()=>{
+   const t=entries[Number(btn.dataset.hitIndex)];
+   if(!t||active(t.node.id)!==t.node||t.node.locked||comparing)return;
+   $("dialog").close();tab="props";select([t.node.id],selectableMark(t)?t.part:"");stage.focus({preventScroll:true})
+ }
+}
+stage.addEventListener("contextmenu",e=>{
+ if(e.target===$("inline")||inlineId||comparing||drag||mode!=="select"||e.shiftKey||space)return;
+ const entries=layersAt(xy(e));if(entries.length<2)return;
+ e.preventDefault();chooseAtPoint(entries)
+});
 function promote(match,p,alt=false){
  if(!match)return null;
  const n=match.node;
@@ -322,7 +363,8 @@ $("inline").onkeydown=e=>{
 $("inline").onblur=()=>commitText();$("inline").oninput=positionEditor;
 stage.addEventListener("dblclick",e=>{
  if(e.target===$("inline")||mode!=="select"||e.shiftKey||comparing||space||inlineId)return;
- const r=pick(xy(e));
+ const point=xy(e);
+ const r=(e.altKey&&layersAt(point).find(selectableMark))||pick(point);
  if(!r||r.node.locked)return;
  if(r.node.kind==="label"){e.preventDefault();select([r.node.id]);beginText(r.node.id)}
  else if(["grid","vector"].includes(r.node.kind)&&r.part&&r.part!=="frame"){e.preventDefault();select([r.node.id],r.part)}
@@ -409,11 +451,11 @@ function hide(key){
  transaction(()=>{node.hidden=!node.hidden;for(const id of members([key]))if(id!==key)active(id).hidden=node.hidden})
 }
 function shortcuts(){
- return [["描述选区修改","⌘ / Ctrl + K"],["组合 / 取消组合","⌘ G / ⇧ ⌘ G"],["选中组内对象","⌥ + 单击"],["双击文字或矩阵格","编辑内容"],["换行","Shift + Enter"],["复制与应用样式","⌥ ⌘ C / V"],["多选","Shift + 单击"],["拖动画布","空格 + 拖动"],["微调位置","↑ ↓ ← →"],["大步移动","Shift + 方向键"],["复制选中对象","⌘ / Ctrl + D"],["撤销与重做","⌘ Z / ⇧ ⌘ Z"],["另存编辑版","⌘ / Ctrl + S"],["适应画布 / 放大 / 缩小","0 / + / −"],["选择 / 平移 / 图层","V / H / L"],["文字 / 矩形 / 矩阵 / 连线","T / R / G / A"]].map(([k,v])=>`<div class="hotkey"><span>${k}</span><kbd>${v}</kbd></div>`)
+ return [["描述选区修改","⌘ / Ctrl + K"],["组合 / 取消组合","⌘ G / ⇧ ⌘ G"],["选中组内对象","⌥ + 单击"],["双击文字或矩阵格","编辑内容"],["选文字下的格子或插图","⌥ + 双击"],["重叠位置选图层","右键"],["换行","Shift + Enter"],["复制与应用样式","⌥ ⌘ C / V"],["多选","Shift + 单击"],["拖动画布","空格 + 拖动"],["微调位置","↑ ↓ ← →"],["大步移动","Shift + 方向键"],["复制选中对象","⌘ / Ctrl + D"],["撤销与重做","⌘ Z / ⇧ ⌘ Z"],["另存编辑版","⌘ / Ctrl + S"],["适应画布 / 放大 / 缩小","0 / + / −"],["选择 / 平移 / 图层","V / H / L"],["文字 / 矩形 / 矩阵 / 连线","T / R / G / A"]].map(([k,v])=>`<div class="hotkey"><span>${k}</span><kbd>${v}</kbd></div>`)
 }
 function help(){
  showDialog("画布操作",shortcuts().join("")+
- '<p>单击模块可整体拖动，标签和连线跟随。双击改文字，Shift + Enter 换行，双击矩阵格可单独调色。框选或按 Shift 多选后可对齐、等距分布。</p>'+
+ '<p>单击模块可整体拖动，标签和连线跟随。双击改文字，Shift + Enter 换行，双击矩阵格可单独调色。文字遮住格子时，按住 Alt 双击，或在重叠位置点右键选下层。框选或按 Shift 多选后可对齐、等距分布。</p>'+
  '<p>连线工具依次选两个对象。拖动箭头端点可改接到其他对象。数学变量写成 <b>*z*_{i}</b>，也可以选中属性栏内文字后点击上下标按钮。</p>'+
  '<p>保存编辑版会下载新的 HTML，可离线打开。启动器每次使用独立地址，退出前请保存编辑版。下次从文件夹按钮打开它即可继续调用本机 Codex。导出的 Python 使用标准库，运行时加 <b>--editor</b> 可以生成新编辑页。</p>')
 }
@@ -434,7 +476,7 @@ function act(a){
  }
  if(["less","more","fit"].includes(a)){fit(a==="fit"?1:zoomLevel*(a==="more"?1.25:.8));return}
  if(comparing)return;
- if(studioAction(a))return;
+ if(featureAction(a)||studioAction(a))return;
  if(a==="snap"){snapLines=!snapLines;paperInfo();return}
  if(["save","svg","pdf","py"].includes(a)){exportAction(a);return}
  if(a==="undo"||a==="redo"){timeTravel(a==="redo");return}

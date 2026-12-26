@@ -1,0 +1,110 @@
+[
+  {
+    "name": "参与计算的行",
+    "ids": [
+      "subset_name"
+    ],
+    "equation": "Rows 2 and 5",
+    "evidence": "只取第 2 行和第 5 行",
+    "note": "编号仅用于演示。",
+    "code": [
+      {
+        "file": "selection_model.py",
+        "find": "a, b = matrix[1], matrix[4]",
+        "status": "aligned",
+        "note": "数组从零开始，索引 1 和 4 对应第 2 行和第 5 行。"
+      }
+    ]
+  },
+  {
+    "name": "输入符号",
+    "ids": [
+      "input_name"
+    ],
+    "require": [
+      "Inputs F"
+    ],
+    "evidence": "以特征 F 为输入"
+  },
+  {
+    "name": "均值送到输出",
+    "ids": [
+      "to_output"
+    ],
+    "edge": [
+      "pool",
+      "output"
+    ],
+    "directed": true,
+    "evidence": "逐列求均值，输出向量 z",
+    "code": [
+      {
+        "file": "selection_model.py",
+        "lines": [
+          6,
+          6
+        ],
+        "status": "aligned",
+        "note": "每一列取两数均值。"
+      }
+    ]
+  },
+  {
+    "name": "第 2 行送到第 1 个位置",
+    "ids": [
+      "row2"
+    ],
+    "edge": [
+      "input",
+      "subset"
+    ],
+    "directed": true,
+    "pins": [
+      "input--r2c5",
+      "subset--r1c1"
+    ],
+    "evidence": "只取第 2 行和第 5 行",
+    "code": [
+      {
+        "file": "selection_model.py",
+        "find": "a, b = matrix[1], matrix[4]",
+        "status": "aligned",
+        "note": "数组从零开始，索引 1 和 4 对应第 2 行和第 5 行。"
+      }
+    ]
+  },
+  {
+    "name": "第 5 行送到第 2 个位置",
+    "ids": [
+      "row5"
+    ],
+    "edge": [
+      "input",
+      "subset"
+    ],
+    "directed": true,
+    "pins": [
+      "input--r5c5",
+      "subset--r2c1"
+    ],
+    "evidence": "只取第 2 行和第 5 行",
+    "code": [
+      {
+        "file": "selection_model.py",
+        "find": "a, b = matrix[1], matrix[4]",
+        "status": "aligned",
+        "note": "数组从零开始，索引 1 和 4 对应第 2 行和第 5 行。"
+      }
+    ]
+  },
+  {
+    "name": "均值模块的直接输入",
+    "ids": [
+      "pool"
+    ],
+    "inputs": [
+      "subset"
+    ],
+    "evidence": "逐列求均值"
+  }
+]

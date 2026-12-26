@@ -1,4 +1,4 @@
 interface:
-  display_name: "科研框架图 · 选区编辑"
-  short_description: "把论文创新画成可追踪的视觉关系，逐点修改，导出 Python、SVG 和 PDF"
-  default_prompt: "使用 $research-figure-studio 通读论文并研究前作，按动作检索科研素材库，从同一样本出发画出创新机制，比较两种构图，检查去字图与短图注后交付可选中局部用 Codex 修改的编辑器和 Python、SVG、PDF。"
+  display_name: "Research Figure Studio 2.0 · 科研绘图"
+  short_description: "从论文设计三种可编辑构图，读图择优，保护局部修改，导出源码与矢量稿"
+  default_prompt: "用 $research-figure-studio 通读这篇论文，查阅同领域方法图，为最关键的创新动作设计三种构图。看实图和原文择优，交付可切换构图、能改到单格的 HTML 与独立 Python、SVG、PDF。"

@@ -33,15 +33,32 @@ def norm(s):
                   .replace("\\Delta","Δ").replace("\\mathbf","").replace("−","-").replace("–","-").replace(",",""))
 
 
+def join_wrapped(raw):
+    return re.sub(r"(?<=[a-z])-\s*\n(?=[a-z])","",raw)
+
+
 def clip(raw,needle):
+    # Return context around the actual normalized match, even when the first
+    # word or symbol occurs many times on a page of PDF text.
     i=raw.find(needle)
-    if i<0:i=next((raw.find(v) for v in re.findall(r"[a-zA-Z]{2,}|[\u4e00-\u9fff]{2,}",needle) if v in raw),0)
-    l=max(0,i-35);r=min(len(raw),i+len(needle)+64)
+    end=i+len(needle)
+    if i<0:
+        key=norm(needle)
+        if key not in norm(raw):raw=join_wrapped(raw)
+        j=norm(raw).find(key)
+        if j<0 or not key:return ""
+        count=0
+        for m in re.finditer(r"\\(?:Omega|rightarrow|to|Delta|mathbf)|.",raw,re.S):
+            count+=len(norm(m.group()))
+            if i<0 and count>j:i=m.start()
+            if count>=j+len(key):end=m.end();break
+    l=max(0,i-35);r=min(len(raw),end+64)
     return ("…" if l else "")+raw[l:r].replace("\n"," ").strip()+("…" if r<len(raw) else "")
 
 
 def manuscript(doc,path,bindings=None):
     entries=read_sections(path)
+    normalized=[(loc,s,norm(s),norm(join_wrapped(s))) for loc,s in entries]
     labels={v["id"]:v for v in doc["nodes"]}
     output={"source":Path(path).name,"sha256":sha256(Path(path).read_bytes()).hexdigest(),"checks":[]}
     rules=bindings or []
@@ -63,15 +80,56 @@ def manuscript(doc,path,bindings=None):
                             any(not isinstance(k,str) or k not in labels for k in r["edge"]) or
                             len(ids)!=1 or labels[ids[0]]["kind"]!="link"):
             raise ValueError("Each edge needs one link and two object IDs")
+        if "inputs" in r:
+            incoming=r["inputs"]
+            if ("edge" in r or len(ids)!=1 or labels[ids[0]]["kind"]=="link" or
+                    not isinstance(incoming,list) or not incoming or
+                    any(not isinstance(x,str) or x not in labels or x==ids[0] or labels[x]["kind"]=="link" for x in incoming)
+                    or len(incoming)!=len(set(incoming))):
+                raise ValueError("Use a single consumer and a list of distinct direct inputs")
+        if "pins" in r and "edge" not in r:
+            raise ValueError("Cell-level pins require an edge")
+        if "edge" in r:
+            wire=labels[ids[0]]
+            ports=[wire[key].split(".")[0] for key in ("a","b")]
+            # A later reroute can land on another valid cell of the same matrix.
+            # Bind meaningful subparts, never constrain the side of attachment.
+            if "pins" not in r and any("--" in v for v in ports):
+                r["pins"]=[p if "--" in p and p.split("--")[0]==owner else "" for p,owner in zip(ports,r["edge"])]
+            if r.get("pins") is False:r.pop("pins")
+            if "pins" in r:
+                pins=r["pins"]
+                if not isinstance(pins,list) or len(pins)!=2 or not all(isinstance(v,str) and
+                        (not v or (v.startswith(owner+"--") and v.count("--")==1 and v.split("--")[1] and "." not in v))
+                        for v,owner in zip(pins,r["edge"])):
+                    raise ValueError("Use a pair of endpoint--part IDs or empty strings")
         needle=r.pop("evidence")
-        matches=[(loc,s) for loc,s in entries if needle in s]
-        if not matches:matches=[(loc,s) for loc,s in entries if norm(needle) in norm(s)]
-        if r.get("location"):matches=[pair for pair in matches if pair[0]==r["location"]]
+        if not isinstance(needle,str) or not norm(needle):raise ValueError("Use a nonempty evidence fragment")
+        start=norm(needle)
+        scoped=[entry for entry in normalized if not r.get("location") or entry[0]==r["location"]]
+        matches=[(loc,s) for loc,s,_,_ in scoped if needle in s]
+        if not matches:
+            matches=[(loc,s) for loc,s,val,joined in scoped if start in val or start in joined]
+        if not matches and not r.get("location") and Path(path).suffix.lower() in (".txt",".tex",".md"):
+            # Extracted manuscripts wrap sentences. Stop at page boundaries and report real line numbers.
+            for j,(loc,s,val,_) in enumerate(normalized):
+                if not val or start[:min(len(start),4)] not in val and not any(
+                    val.rstrip("-").endswith(start[:n]) for n in (1,2,3)):continue
+                span=[s]
+                for k in range(j+1,min(len(entries),j+10)):
+                    if re.match(r"^\[p\.\d+\]",entries[k][1]):break
+                    span.append(entries[k][1])
+                    chunk="\n".join(span)
+                    if start not in norm(chunk):chunk=join_wrapped(chunk)
+                    begin=norm(chunk).find(start)
+                    if begin>=0 and begin<len(val):
+                        matches.append((loc+" – "+entries[k][0],chunk));break
+                if matches:break
         if matches:
             r["location"],text=matches[0]
             r["excerpt"]=clip(text,needle)
         else:r["location"]="原文未定位";r["excerpt"]=""
-        if not (r.get("require") or r.get("edge") or r.get("equation")):raise ValueError("Supply a required phrase, equation or directed edge")
+        if not (r.get("require") or r.get("edge") or r.get("equation") or r.get("inputs")):raise ValueError("Supply a required phrase, equation, input set or directed edge")
         output["checks"].append(r)
     return output
 

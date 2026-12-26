@@ -8,7 +8,7 @@
 python3 "$SK/studio/build.py" "$SK/assets/selection.scene.json" \
   --paper "$SK/assets/selection.example.txt" --bindings "$SK/assets/selection.checks.json" \
   --single-layout "$SK/assets/selection.narrow.json" \
-  --out proof/Example.html --proof --strict-layout --launcher proof/打开示例.command
+  --out proof/Example.html --proof --strict-layout --strict-evidence --launcher proof/打开示例.command
 ```
 
 `--launcher` 为 macOS 生成自包含启动器。双击后在默认浏览器打开。无需在作者机器上重新安装字体构建工具。Python 3.9+ 与可用的本机 Codex 登录是在线编辑的前提。只用 HTML 可以离线完成手动编辑和三种导出。构建指令使用新文件名，不覆盖旧版。
@@ -62,6 +62,12 @@ python3 -S "$SK/studio/live.py" proof/Main.html
 相同证据有多处时加 `location`，格式如“第 201 行”。用 `note` 标注等价改写、记录译名来源或提醒复核。每条 `edge` 绑定一条连接线，端点填写两个对象 ID。箭头检查只核对源、目标和有无箭头，仍需目视核实尖端朝向、遮挡或穿线。核对表匹配不代表数学等价、实验正确或整篇完成审稿。故意改错一处做回归检查后撤销。没有绑定表时，只自动寻找缩写和关键数字。界面临时打开 TeX、TXT、Markdown 也只做字面核对。
 
 HTML 和独立 Python 随图保留定位与必要的原文短摘录。面向外部只需投稿图时发 PDF、SVG。提供源文件前可在“正文”移除核对表再保存，并检查标签和样本信息。
+
+## 交付前提前核对正文
+
+有关键方法绑定时，生成器会在写文件之前显示 `Check evidence`、对象 ID、绑定名和原因。加 `--strict-evidence` 要求有明确绑定，并在通栏或窄栏出现不匹配时停止成图。逐项检查引文、改名后的标签、公式、缺少的直接输入、箭头、行列位置和已记录的实现冲突。自动出现的缩写仅是线索，不能代替关键步骤与正文的对应关系。
+
+遇到分叉，若共用短线只接到圆点，把方向绑定到两条有向支路，共用段只校验端点。标签换词后重新读原文再核对约束，保留未解决的冲突，禁止仅为通过检查删除绑定或虚构来源。需要讨论的草图可不加严格选项并给出尚未解决的提示。匿名择稿会把明确绑定出错的候选留待返修。通过字面检查仍须有人看图。
 
 ## 处理单栏与通栏
 

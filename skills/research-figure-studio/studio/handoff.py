@@ -98,10 +98,59 @@ def preserved(old,new):
                 return missing
             current=current.get(key,missing)
         return current
+    # Saved DOM edits cover raw overrides. Pins may have been set before a single
+    # property was touched, and a parent or shared role can move a protected child.
+    history=old["doc"].get("journal",{})
+    pins=history.get("pins",{})
+    current_pins=new["doc"].get("journal",{}).get("pins",{})
+    watch={}
+    def merge(rows):
+        if not isinstance(rows,dict):raise ValueError("Expected an object to field mapping")
+        for k,paths in rows.items():
+            if not isinstance(paths,list) or not all(isinstance(x,str) for x in paths):
+                raise ValueError("Invalid retained property list")
+            watch.setdefault(k,set()).update(paths)
+    merge(old.get("authorEdits",{}));merge(pins)
+    for row in history.get("rounds",[])[:24]:
+        merge(row.get("what",{}))
+    views={}
+    def visual(obj,index,k,path):
+        if k=="$document" or path.startswith("$"):return None
+        key=path.split(".")[-1]
+        if key not in {"*","x","y","w","h","dx","dy","color","fill","stroke","font","bold","italic","text","size","shadow"}:return None
+        node=index.get(k)
+        if not node or node.get("hidden"):return missing
+        # Rendering is local data processing. No paths or project code are executed.
+        if id(obj) not in views:
+            import drawing
+            views[id(obj)]=drawing.render_model(obj["doc"],obj["resources"]["faces"])["groups"]
+        g=views[id(obj)].get(k)
+        if not g:return missing
+        parts=g["parts"];box=g["box"]
+        if path.startswith("parts."):
+            sub=path.split(".")[1]
+            parts=[p for p in parts if p.get("part")==sub]
+            if not parts:return missing
+            box=parts[0]["box"]
+        if key=="*":return [parts,box]
+        if key in ("x","y","dx","dy","w","h"):
+            a=0 if key in ("x","dx","w") else 1
+            world=box[a+2]-box[a] if key in ("w","h") else (box[a]+box[a+2])/2
+            return round(world,5)
+        if key=="shadow":return [p.get("fill") for p in parts if p.get("part")=="shadow"]
+        return [p.get(key) for p in parts]
     changes=[]
-    for k,paths in old.get("authorEdits",{}).items():
-        for path in paths:
-            if lookup(left,k,path)!=lookup(right,k,path):
+    for k,paths in watch.items():
+        for path in sorted(paths):
+            raw=(k in left)!=(k in right)
+            if path=="*":
+                raw=raw or left.get(k)!=right.get(k)
+            elif path.endswith(".*"):
+                raw=raw or lookup(left,k,path[:-2])!=lookup(right,k,path[:-2])
+            else:
+                raw=raw or lookup(left,k,path)!=lookup(right,k,path)
+            pin_lost=path in pins.get(k,[]) and path not in current_pins.get(k,[])
+            if raw or pin_lost or visual(old,left,k,path)!=visual(new,right,k,path):
                 changes.append(k+"."+path)
     return changes
 
