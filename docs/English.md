@@ -1,3 +1,8 @@
+<p align="center">
+  <a href="https://mengyangnb.github.io/Research-Figure-Studio/?lang=en"><img src="one-small-change.png" width="100%" alt="▶ Watch the film · One Small Change · 00:29"></a><br>
+  <a href="https://mengyangnb.github.io/Research-Figure-Studio/?lang=en"><strong>▶ Watch the film · One Small Change</strong> &nbsp;·&nbsp; 00:29</a>
+</p>
+
 <h1 align="center">Research Figure Studio</h1>
 
 <p align="center"><strong>Give Codex a paper. Get a figure you can edit down to a single cell.</strong></p>

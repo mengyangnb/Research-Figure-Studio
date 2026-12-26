@@ -1,3 +1,8 @@
+<p align="center">
+  <a href="https://mengyangnb.github.io/Research-Figure-Studio/"><img src="docs/one-small-change.png" width="100%" alt="▶ 播放宣传片「One Small Change」 · 00:29"></a><br>
+  <a href="https://mengyangnb.github.io/Research-Figure-Studio/"><strong>▶ 播放宣传片「One Small Change」</strong> &nbsp;·&nbsp; 00:29</a>
+</p>
+
 <h1 align="center">Research Figure Studio</h1>
 
 <p align="center"><strong>给 Codex 一篇论文，拿回一张连单个格子都能改的框架图。</strong></p>
