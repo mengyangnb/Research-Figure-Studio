@@ -1,18 +1,23 @@
 """Prepare document fonts for offline figures. Only subsets for text editing and printing are stored."""
 import base64
 import hashlib
+import os
 from io import BytesIO
 import logging
 from pathlib import Path
 import zlib
 
+def windows_fonts():
+    if os.name=="nt":
+        yield Path(os.environ.get("WINDIR",r"C:\Windows"))/"Fonts"
+        if os.getenv("LOCALAPPDATA"):yield Path(os.environ["LOCALAPPDATA"])/"Microsoft/Windows/Fonts"
+
 def candidates():
     d=Path('/System/Library/Fonts/Supplemental')
-    win=Path('C:/Windows/Fonts')
     for name in ('Times New Roman','Arial','Georgia'):
         yield name,[d/(name+v+'.ttf') for v in ('',' Bold',' Italic',' Bold Italic')]
     for name,prefix in (('Times New Roman','times'),('Arial','arial')):
-        yield name,[win/(prefix+v+'.ttf') for v in ('','bd','i','bi')]
+        for win in windows_fonts():yield name,[win/(prefix+v+'.ttf') for v in ('','bd','i','bi')]
     for name in ('Liberation Serif','Liberation Sans'):
         yield name,[Path('/usr/share/fonts/truetype/liberation2')/(name.replace(' ','')+'-'+v+'.ttf') for v in ('Regular','Bold','Italic','BoldItalic')]
     for name in ('DejaVu Serif','DejaVu Sans'):
@@ -92,7 +97,7 @@ def make_fonts(letters,custom=None,cn=None):
         faces.update(prepared)
     if not choices:raise ValueError('No editable TrueType family found. Supply --font-config.')
     if cn is not False:
-        choices_cn=[Path(cn)] if cn else [Path('/Library/Fonts/Arial Unicode.ttf'),Path('C:/Windows/Fonts/ARIALUNI.TTF')]
+        choices_cn=[Path(cn)] if cn else [Path('/Library/Fonts/Arial Unicode.ttf')]+[d/n for d in windows_fonts() for n in ('msyh.ttc','simsun.ttc','ARIALUNI.TTF')]
         for f in choices_cn:
             if f.is_file():
                 try:

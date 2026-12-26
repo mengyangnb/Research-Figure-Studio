@@ -9,7 +9,7 @@ import threading
 import webbrowser
 import zlib
 import base64
-from codex_bridge import CodexBridge,RequestError
+from codex_bridge import CodexBridge,ClaudeBridge,RequestError
 
 class LocalStudio(ThreadingHTTPServer):
     daemon_threads=True
@@ -22,6 +22,7 @@ class LocalStudio(ThreadingHTTPServer):
         self.base="/"+self.secret+"/"
         self.views=documents
         self.bridge=bridge or CodexBridge()
+        self.claude=ClaudeBridge()
         self.last_seen=time.monotonic()
         self.closed=False
         self.inflight=threading.BoundedSemaphore(12)
@@ -100,23 +101,27 @@ class StudioHandler(BaseHTTPRequestHandler):
             if not isinstance(req,dict):raise ValueError()
             s.last_seen=time.monotonic()
             if method=="ping":return self.reply(200,{"online":True})
+            provider=req.get("provider","codex")
+            if provider not in ("codex","claude"):raise RequestError("未知的本机助手。")
+            bridge=s.claude if provider=="claude" else s.bridge
             if method=="status":
-                result=s.bridge.status(bool(req.get("refresh")))
+                result=bridge.status(bool(req.get("refresh")))
                 return self.reply(200,{**result,"projects":[p[0] for p in s.views]})
             if method=="exit":
                 s.bridge.cancel()
+                s.claude.cancel()
                 self.reply(200,{"closed":True})
                 s.closed=True
                 return
             if method=="cancel":
                 token=req.get("job","")
-                return self.reply(200,{"cancelled":bool(isinstance(token,str) and token and s.bridge.cancel(token))})
-            result=s.bridge.run(req)
+                return self.reply(200,{"cancelled":bool(isinstance(token,str) and token and bridge.cancel(token))})
+            result=bridge.run(req)
             return self.reply(200,result)
         except RequestError as exc:return self.reply(422,{"error":str(exc)})
         except (ValueError,UnicodeError,TypeError,AttributeError,RecursionError):
             return self.reply(400,{"error":"请求内容不符合图元格式。"})
-        except OSError:return self.reply(503,{"error":"本地 Codex 暂时不可用。"})
+        except OSError:return self.reply(503,{"error":"本机助手 暂时不可用。"})
         except Exception:return self.reply(500,{"error":"本次修改未执行，画布保持原样。"})
 
 def serve(documents,args):
@@ -135,6 +140,7 @@ def serve(documents,args):
         pass
     finally:
         server.bridge.cancel()
+        server.claude.cancel()
         server.server_close()
         print("本次本地编辑服务已关闭。",flush=True)
 

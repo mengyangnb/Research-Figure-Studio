@@ -109,3 +109,9 @@ dialog.wide:has(#materialPanel){width:min(920px,95vw);padding:19px 21px}
 .plateTones button.tone{display:block;padding:0;border-radius:3px;height:21px;min-width:0;flex:1;border:1px solid #121e2c16;transition:none}
 .plateTones button.tone:hover,.plateTones button.tone.selected{box-shadow:0 0 0 1px #fff,0 0 0 2px #26404a}
 @media(max-width:640px){.kitHelp{display:none}#materialPanel{--k-height:min(45vh,480px)}#kitResults{scrollbar-gutter:auto;gap:6px}.kitFilters button{padding:4px 5px}#kitResults .kit small{line-height:1.3}#kitResults .kitPreview{height:58px;max-width:100%}}
+
+#aiMeta #aiProvider{font:600 12px system-ui;color:#244448;background:#f2f7f7;border:1px solid #dae6e6;border-radius:6px;padding:3px;width:auto;max-width:116px;flex-shrink:0}
+#aiMeta #aiInfo{min-width:0}
+#agentReply{width:100%;min-height:88px;margin:8px 0;padding:10px;border:1px solid #cfdbdf;border-radius:7px;font:12px/1.6 monospace;resize:vertical}
+#agentError{color:#a2402b;overflow-wrap:anywhere}
+@media(max-width:910px){#aiMeta{flex-wrap:wrap}#aiInfo{order:5;flex-basis:100%}}

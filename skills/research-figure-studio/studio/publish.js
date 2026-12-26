@@ -39,7 +39,7 @@ function paperFindings(){
 function manuscriptPanel(){
  const m=D.manuscript;
  let html=block("论文与图稿",reviewButton()+note(m?m.source+" · 本机核对":"打开论文文本比对图中的英文缩写与关键数值。")+elbutton("manuscript:open","BookOpen",m?"切换核对文本":"打开论文文本","选择本地 TeX、Markdown 或 TXT 文件","outline full"));
- if(!m)return html+block("核对范围",note("由 Agent 建图时可绑定原文与公式、符号和箭头。这里临时加载的文本只做字面检查，不会发送给 Codex。"));
+ if(!m)return html+block("核对范围",note("由 Agent 建图时可绑定原文与公式、符号和箭头。这里临时加载的文本只做字面检查，不会发送给助手。"));
  const findings=paperFindings(),n=findings.filter(r=>r.warning).length;
  const heading=findings.length?(n?n+" 处待核对":"已匹配 "+findings.length+" 条记录"):"没有可自动核对的锚点";
  html+=block(heading,note("检查已绑定的文本、符号或连接方向。英文译名以图稿用词为参照。通过不代表全文或实验已经核实。")+

@@ -214,7 +214,7 @@ function arrangeAction(a){
      popButton("plan:focus","突出核心","放大首选模块，收小其他模块","Scan")+
      popButton("plan:match","统一外观","沿用首选对象的配色与样式","Pipette")+
      popButton("plan:wires","连线避让","尝试绕开文字、图片与特征矩阵","Waypoints")+
-     '</div>'+note("Shift 多选，⌘ G 编组。双击进入文字或格子，按住 Alt 单击可单独移动组内元素。"));
+     '</div>'+note("Shift 多选，Ctrl / ⌘ G 编组。双击进入文字或格子，按住 Alt 单击可单独移动组内元素。"));
    return
  }
  const mode=a.split(":")[1];$("dialog").close();

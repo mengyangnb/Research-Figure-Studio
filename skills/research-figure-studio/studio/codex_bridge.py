@@ -46,10 +46,27 @@ class RequestError(ValueError):
 
 def safe_env():
     return {k:os.environ[k] for k in ("PATH","LANG","LC_ALL","TMPDIR","HOME","USER","LOGNAME",
-            "SystemRoot","LOCALAPPDATA","APPDATA","TEMP","TMP","USERPROFILE","CODEX_HOME","SSL_CERT_DIR","SSL_CERT_FILE")
+            "SystemRoot","WINDIR","PATHEXT","PROGRAMFILES","PROGRAMFILES(X86)","COMSPEC","CLAUDE_CONFIG_DIR","LOCALAPPDATA","APPDATA","TEMP","TMP","USERPROFILE","CODEX_HOME","SSL_CERT_DIR","SSL_CERT_FILE")
             if k in os.environ}
 
-def locate():
+def locate(provider="codex"):
+    # Avoid PATH's implicit current directory on Windows and do not pass JSON through cmd.exe.
+    if os.name=="nt":
+        folders=[Path(d.strip('"')) for d in os.get_exec_path() if d and Path(d.strip('"')).is_absolute()]
+        folders += [Path.home()/".local/bin",Path(os.environ.get("APPDATA",Path.home()/"AppData/Roaming"))/"npm"]
+        module={"codex":"@openai/codex/bin/codex.js","claude":"@anthropic-ai/claude-code/cli.js"}[provider]
+        for folder in folders:
+            native=folder/(provider+".exe")
+            if native.is_file():return str(native)
+            entry=folder/"node_modules"/module
+            if entry.is_file():
+                node=next((p/"node.exe" for p in [folder]+folders if (p/"node.exe").is_file()),None)
+                if node:return [str(node),str(entry)]
+        return None
+    if provider=="claude":
+        return shutil.which("claude") or next((str(p) for p in
+            [Path.home()/".local/bin/claude",Path("/opt/homebrew/bin/claude"),Path("/usr/local/bin/claude")]
+            if p.is_file() and os.access(p,os.X_OK)),None)
     candidates=[shutil.which("codex"),
                 "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex",
                 "/Applications/Codex.app/Contents/Resources/codex",
@@ -110,7 +127,7 @@ x/y 为中心点，单位 pt，右和下为正。优先用相对位移。匹配�
 
 def checked_reply(obj,data):
     if not isinstance(obj,dict) or not isinstance(obj.get("edits"),list) or len(obj["edits"])>48:
-        raise RequestError("Codex 返回的修改列表不符合约定，已保留原图。")
+        raise RequestError("Agent 返回的修改列表不符合约定，已保留原图。")
     summary=checked_text(obj.get("summary",""),320).strip()
     ids={x["key"] for x in data["items"]}
     targets={k for k in ids if k[0] in "sc"}|{"all","labels"}
@@ -137,22 +154,27 @@ def checked_reply(obj,data):
     return {"summary":summary,"edits":out}
 
 class CodexBridge:
+    provider="codex"
+
+    def command(self):
+        return self.path if isinstance(self.path,list) else [self.path]
+
     def __init__(self,timeout=120):
         self.lock=threading.Lock()
         self.job=None
         self.timeout=timeout
-        self.path=locate()
+        self.path=locate(self.provider)
         self.last_status=None
         self.last_time=0
 
     def status(self,refresh=False):
         if self.last_status and not refresh and time.monotonic()-self.last_time<40:return self.last_status
-        self.path=locate()
+        self.path=locate(self.provider)
         info={"ready":False,"note":"未找到本机 Codex，可继续手动编辑。"}
         if self.path:
             try:
                 with tempfile.TemporaryDirectory(prefix="figure-status-") as wd:
-                    res=subprocess.run([self.path,"login","status"],cwd=wd,timeout=8,capture_output=True,env=safe_env())
+                    res=subprocess.run(self.command()+["login","status"],cwd=wd,timeout=8,capture_output=True,env=safe_env())
                     state=(res.stdout+res.stderr).decode(errors="replace").lower()
                     authenticated=res.returncode==0 and "chatgpt" in state and "api key" not in state
                     info={"ready":authenticated,"note":"复用本机 ChatGPT 登录" if authenticated else "请在本机 Codex 中使用 ChatGPT 登录。编辑器不会使用 API Key。"}
@@ -185,15 +207,19 @@ class CodexBridge:
             if self.job:raise RequestError("上一条请求仍在进行，请先等待或取消。")
             self.job=job
         try:
-            stat=self.status()
+            stat=self.status(refresh=True)
             if not stat["ready"]:raise RequestError(stat["note"])
             with tempfile.TemporaryDirectory(prefix="figure-request-") as tmp:
                 schema=Path(tmp)/"response.json"
                 schema.write_text(json.dumps(SCHEMA,ensure_ascii=False),encoding="utf8")
-                args=[self.path,"exec","--ephemeral","--ignore-user-config","--skip-git-repo-check","--sandbox","read-only",
+                args=self.command()+["exec","--ephemeral","--ignore-user-config","--skip-git-repo-check","--sandbox","read-only",
                       "--no-subagents","--disable","shell_tool","--disable","apps","--disable","hooks","--disable","browser_use",
                       "--disable","memories","-c",'web_search="disabled"',"-c",'model_reasoning_effort="low"',
                       "--output-schema",str(schema),"--json","-"]
+                if self.provider=="claude":
+                    args=self.command()+["-p","--safe-mode","--tools","","--strict-mcp-config",
+                          "--disable-slash-commands","--no-session-persistence","--max-turns","3",
+                          "--output-format","json","--json-schema",json.dumps(SCHEMA,separators=(",",":"))]
                 with self.lock:
                     if job["stop"]:raise RequestError("已取消，这次没有修改画布。")
                     p=subprocess.Popen(args,cwd=tmp,env=safe_env(),stdin=subprocess.PIPE,stdout=subprocess.PIPE,
@@ -205,8 +231,18 @@ class CodexBridge:
                     self.stop_process(p)
                     try:p.communicate(timeout=2)
                     except subprocess.TimeoutExpired:p.kill();p.communicate()
-                    raise RequestError("Codex 响应超时。画布未变，可以缩小选区后重试。")
+                    raise RequestError("本机助手响应超时。画布未变，可以缩小选区后重试。")
                 if job["stop"]:raise RequestError("已取消，这次没有修改画布。")
+                if self.provider=="claude":
+                    try:
+                        event=json.loads(stdout)
+                        if p.returncode or not isinstance(event,dict) or event.get("is_error") or event.get("subtype")!="success":
+                            raise ValueError()
+                        answer=event.get("structured_output")
+                        if answer is None:answer=json.loads(event.get("result",""))
+                        return checked_reply(answer,data)
+                    except (TypeError,ValueError,KeyError):
+                        raise RequestError("Claude Code 未返回有效改动。请检查 CLI 版本、登录和额度，或切换为通用 Agent。")
                 message=""
                 completed=False
                 for line in stdout.splitlines():
@@ -229,3 +265,20 @@ class CodexBridge:
                     raise RequestError("返回内容无法安全解析，画布没有改变。")
         finally:
             with self.lock:self.job=None
+
+
+class ClaudeBridge(CodexBridge):
+    provider="claude"
+
+    def status(self,refresh=False):
+        self.path=locate(self.provider)
+        if not self.path:return {"ready":False,"note":"未找到 Claude Code CLI，可选通用 Agent 交换修改。"}
+        try:
+            with tempfile.TemporaryDirectory(prefix="figure-login-") as wd:
+                result=subprocess.run(self.command()+["auth","status"],capture_output=True,timeout=10,cwd=wd,env=safe_env())
+                state=json.loads(result.stdout)
+                if result.returncode==0 and isinstance(state,dict) and state.get("authMethod")=="claude.ai" and state.get("loggedIn",True):
+                    return {"ready":True,"note":"使用本机 Claude Code 的 Claude.ai 登录。"}
+        except (ValueError,OSError,subprocess.TimeoutExpired):
+            pass
+        return {"ready":False,"note":"请更新 Claude Code 并用 Claude.ai 登录，或选择通用 Agent。"}

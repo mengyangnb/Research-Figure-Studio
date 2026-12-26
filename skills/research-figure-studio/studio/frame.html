@@ -16,10 +16,10 @@
  <div class="namewrap"><input id="docname" aria-label="文件名" maxlength="72" spellcheck="false"><span class="ico" data-icon="Pencil"></span></div>
  <div id="saved" class="saved" aria-live="polite"></div>
  <div class="push"></div>
- <div class="bar history"><button data-act="undo" id="undo" title="撤销 ⌘ Z" data-icon="Undo2"></button><button data-act="redo" id="redo" title="重做 ⇧ ⌘ Z" data-icon="Redo2"></button></div>
+ <div class="bar history"><button data-act="undo" id="undo" title="撤销 Ctrl / ⌘ Z" data-icon="Undo2"></button><button data-act="redo" id="redo" title="重做 ⇧ Ctrl / ⌘ Z" data-icon="Redo2"></button></div>
  <span class="rule"></span>
  <button data-act="talk" id="talk" title="逐层讲解并导出离线演示" data-icon="PanelsTopLeft">讲解</button>
- <button data-act="save" class="outline" id="save" title="另存可继续编辑的 HTML 文件 · ⌘ S" data-icon="Save">保存编辑版</button>
+ <button data-act="save" class="outline" id="save" title="另存可继续编辑的 HTML 文件 · Ctrl / ⌘ S" data-icon="Save">保存编辑版</button>
  <div class="exports" aria-label="导出">
    <button id="py" data-act="py" title="导出可独立运行的 Python 源码">.py</button>
    <button id="svg" data-act="svg" title="导出保留文字和图层的 SVG">SVG</button>
@@ -72,12 +72,13 @@
    <div id="aiBox">
     <div id="aiActions" class="bar">
      <button id="aiScope" data-act="scopeInfo" title="查看本次会发送的对象信息" data-icon="MousePointerSquareDashed">未选择</button>
-     <input id="aiPrompt" maxlength="1100" autocomplete="off" spellcheck="false" placeholder="告诉 Codex 怎么改选中的内容…" aria-label="输入选区修改要求">
-     <button id="aiGo" data-act="submitAI" class="primary" title="让本机 Codex 修改选区 · Enter" data-icon="ArrowRight">改图</button>
+     <input id="aiPrompt" maxlength="1100" autocomplete="off" spellcheck="false" placeholder="告诉助手 怎么改选中的内容…" aria-label="输入选区修改要求">
+     <button id="aiGo" data-act="submitAI" class="primary" title="让助手 修改选区 · Enter" data-icon="ArrowRight">改图</button>
      <button id="aiCancel" hidden data-act="cancelAI" class="outline">取消</button>
     </div>
     <div class="bar" id="aiMeta">
-     <button data-act="connection" id="connection" title="本机连接与隐私"><span class="light"></span><b>Codex</b><span id="connectionText">检查连接</span></button>
+     <select id="aiProvider" aria-label="选择改图助手" title="选择改图助手"><option value="codex">Codex</option><option value="claude">Claude Code</option><option value="exchange">通用 Agent</option></select>
+     <button data-act="connection" id="connection" title="本机连接与隐私"><span class="light"></span><span id="connectionText">检查连接</span></button>
      <span id="aiInfo" role="status" aria-live="polite">先在图上选择一个或多个对象。</span>
      <div class="push"></div>
      <button id="aiDiff" title="显示这一次实际修改的属性与前后值" data-act="diffAI" hidden>改动明细</button>

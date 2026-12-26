@@ -1,0 +1,9 @@
+# Build the offline editor and the window example.
+Pillow>=9.1
+fonttools>=4.38
+reportlab>=3.6
+# PDF reading, print checks and the nine-frame demonstration.
+PyMuPDF>=1.22
+# Optional heatmap and scientific visualization helpers.
+numpy>=1.23
+matplotlib>=3.6

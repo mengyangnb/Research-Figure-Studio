@@ -451,13 +451,13 @@ function hide(key){
  transaction(()=>{node.hidden=!node.hidden;for(const id of members([key]))if(id!==key)active(id).hidden=node.hidden})
 }
 function shortcuts(){
- return [["描述选区修改","⌘ / Ctrl + K"],["组合 / 取消组合","⌘ G / ⇧ ⌘ G"],["选中组内对象","⌥ + 单击"],["双击文字或矩阵格","编辑内容"],["选文字下的格子或插图","⌥ + 双击"],["重叠位置选图层","右键"],["换行","Shift + Enter"],["复制与应用样式","⌥ ⌘ C / V"],["多选","Shift + 单击"],["拖动画布","空格 + 拖动"],["微调位置","↑ ↓ ← →"],["大步移动","Shift + 方向键"],["复制选中对象","⌘ / Ctrl + D"],["撤销与重做","⌘ Z / ⇧ ⌘ Z"],["另存编辑版","⌘ / Ctrl + S"],["适应画布 / 放大 / 缩小","0 / + / −"],["选择 / 平移 / 图层","V / H / L"],["文字 / 矩形 / 矩阵 / 连线","T / R / G / A"]].map(([k,v])=>`<div class="hotkey"><span>${k}</span><kbd>${v}</kbd></div>`)
+ return [["描述选区修改","⌘ / Ctrl + K"],["组合 / 取消组合","⌘ G / ⇧ ⌘ G"],["选中组内对象","⌥ + 单击"],["双击文字或矩阵格","编辑内容"],["选文字下的格子或插图","⌥ + 双击"],["重叠位置选图层","右键"],["换行","Shift + Enter"],["复制与应用样式","⌥ ⌘ C / V"],["多选","Shift + 单击"],["拖动画布","空格 + 拖动"],["微调位置","↑ ↓ ← →"],["大步移动","Shift + 方向键"],["复制选中对象","⌘ / Ctrl + D"],["撤销与重做","⌘ Z / ⇧ ⌘ Z"],["另存编辑版","⌘ / Ctrl + S"],["适应画布 / 放大 / 缩小","0 / + / −"],["选择 / 平移 / 图层","V / H / L"],["文字 / 矩形 / 矩阵 / 连线","T / R / G / A"]].map(([k,v])=>`<div class="hotkey"><span>${k}</span><kbd>${/Mac/.test(navigator.platform)?v:v.replaceAll("⌘ / Ctrl","Ctrl").replaceAll("⌘","Ctrl").replaceAll("⌥","Alt").replaceAll("⇧","Shift")}</kbd></div>`)
 }
 function help(){
  showDialog("画布操作",shortcuts().join("")+
  '<p>单击模块可整体拖动，标签和连线跟随。双击改文字，Shift + Enter 换行，双击矩阵格可单独调色。文字遮住格子时，按住 Alt 双击，或在重叠位置点右键选下层。框选或按 Shift 多选后可对齐、等距分布。</p>'+
  '<p>连线工具依次选两个对象。拖动箭头端点可改接到其他对象。数学变量写成 <b>*z*_{i}</b>，也可以选中属性栏内文字后点击上下标按钮。</p>'+
- '<p>保存编辑版会下载新的 HTML，可离线打开。启动器每次使用独立地址，退出前请保存编辑版。下次从文件夹按钮打开它即可继续调用本机 Codex。导出的 Python 使用标准库，运行时加 <b>--editor</b> 可以生成新编辑页。</p>')
+ '<p>保存编辑版会下载新的 HTML，可离线打开。启动器每次使用独立地址，退出前请保存编辑版。下次从文件夹按钮打开它即可继续调用本机助手。导出的 Python 使用标准库，运行时加 <b>--editor</b> 可以生成新编辑页。</p>')
 }
 let confirmAction=null;
 function ask(title,text,label,fn){

@@ -380,8 +380,8 @@ function styleControls(){
  const sampleOK=sel.length===1&&styleTarget(chosen(),part);
  const applyOK=sampleable();
  if(!sampleOK&&!applyOK)return "";
- return '<div class="row styleTools">'+(sampleOK?elbutton("copyStyle","Pipette","复制样式","复制外观，保留文字和位置 · ⌥ ⌘ C","small control"):"")+
- (applyOK?elbutton("pasteStyle","PaintBucket","应用样式","应用已复制的外观 · ⌥ ⌘ V","small control"):"")+'</div>'
+ return '<div class="row styleTools">'+(sampleOK?elbutton("copyStyle","Pipette","复制样式","复制外观，保留文字和位置 · Alt Ctrl / ⌥ ⌘ C","small control"):"")+
+ (applyOK?elbutton("pasteStyle","PaintBucket","应用样式","应用已复制的外观 · Alt Ctrl / ⌥ ⌘ V","small control"):"")+'</div>'
 }
 function copyStyle(){
  const x=sel.length===1&&styleTarget(chosen(),part);

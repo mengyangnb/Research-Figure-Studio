@@ -88,6 +88,8 @@ def safe_json(data):
 
 
 def template():
+    from codex_bridge import FIELDS,CHOICES,RANGE,BOOLS,COLORS
+    rules=dict(fields=FIELDS,choices=CHOICES,ranges=RANGE,bools=sorted(BOOLS),colors=sorted(COLORS))
     from kits import basic
     from materials import catalogue
     readings={k:{f:r[f] for f in ('label','lesson','watch','recipes')}
@@ -100,7 +102,7 @@ def template():
     licenses="\n".join(read(ROOT/k) for k in ("PSCRIPT-LICENSE.txt","LUCIDE-LICENSE.txt"))
     for marker,payload in [('STYLE',read(ROOT/'style.css')+"\n"+read(ROOT/'studio.css')+"\n"+read(ROOT/'features.css')),('COREPY',core),
                            ('PY_RUNTIME',read(ROOT/'standalone.py')),
-                           ('APP','const STUDIO_ATLAS='+safe_json(json.loads(read(ROOT/'atlas.json')))+', FIGURE_READINGS='+safe_json(readings)+', FIGURE_DESIGNS='+safe_json(json.loads(read(ROOT/'designs.json')))+', DL_MATERIALS='+safe_json(catalogue())+', BASIC_KITS='+safe_json(basic())+';\n'+'\n'.join(read(ROOT/k) for k in ['state.js','panel.js','interact.js','compose.js','library.js','overview.js','publish.js','ledger.js','ink.js','witness.js','trace.js','editions.js','figure_ai.js','features.js','evidence.js','inspector.js','styles.js','talk.js','export.js'])),
+                           ('APP','const PATCH_RULES='+safe_json(rules)+', STUDIO_ATLAS='+safe_json(json.loads(read(ROOT/'atlas.json')))+', FIGURE_READINGS='+safe_json(readings)+', FIGURE_DESIGNS='+safe_json(json.loads(read(ROOT/'designs.json')))+', DL_MATERIALS='+safe_json(catalogue())+', BASIC_KITS='+safe_json(basic())+';\n'+'\n'.join(read(ROOT/k) for k in ['state.js','panel.js','interact.js','compose.js','library.js','overview.js','publish.js','ledger.js','ink.js','witness.js','trace.js','editions.js','figure_ai.js','features.js','evidence.js','inspector.js','styles.js','talk.js','export.js'])),
                            ('ICONS',read(ROOT/'icons.json')),('COREJS','/*\n'+licenses+'\n*/\n'+compiled)]:
         if "</script" in payload.lower():raise ValueError("Unsafe script end in "+marker)
         src=src.replace('/*{'+marker+'}*/',payload)
@@ -300,7 +302,9 @@ def build(args):
         outputs[args.out.with_suffix(".py")]=python_source(doc,resources,changes,frame).encode("utf-8")
     launcher=getattr(args,"launcher",None)
     if launcher:
-        if launcher.suffix!=".command":raise ValueError("Use a .command filename")
+        if launcher.suffix not in (".command",".cmd",".sh",".py"):raise ValueError("Use .command, .cmd, .sh or .py")
+        if launcher.with_suffix(".py").exists() or launcher.with_suffix(".py")==args.out.with_suffix(".py"):
+            if launcher.suffix!=".command":raise FileExistsError("Choose a separate launcher stem such as StartStudio")
         if launcher.exists() or launcher.is_symlink():raise FileExistsError("Use a fresh launcher filename")
     for target in outputs:
         if target.exists() or target.is_symlink():
@@ -322,7 +326,7 @@ if __name__=="__main__":
     p.add_argument("--root",type=Path,help="Project root for real samples")
     p.add_argument("--out",type=Path,required=True)
     p.add_argument("--name")
-    p.add_argument("--launcher",type=Path,help="Also create a self-contained macOS launcher (.command)")
+    p.add_argument("--launcher",type=Path,help="Create a launcher (.command, .cmd, .sh, .py). Keep the companion Python file.")
     p.add_argument("--paper",type=Path,help="Local .tex, .txt, .md, .docx or .pdf for a consistency panel")
     p.add_argument("--overview",type=Path,help="Optional local caption, heading IDs and comparison groups for thumbnail review")
     p.add_argument("--bindings",type=Path,help="JSON list mapping object IDs to manuscript evidence")

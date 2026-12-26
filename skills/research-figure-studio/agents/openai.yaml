@@ -1,4 +1,4 @@
 interface:
-  display_name: "Research Figure Studio 2.0 · 科研绘图"
+  display_name: "Research Figure Studio 2.1 · 科研绘图"
   short_description: "从论文设计三种可编辑构图，读图择优，保护局部修改，导出源码与矢量稿"
   default_prompt: "用 $research-figure-studio 通读这篇论文，查阅同领域方法图，为最关键的创新动作设计三种构图。看实图和原文择优，交付可切换构图、能改到单格的 HTML 与独立 Python、SVG、PDF。"
