@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#050505">
+<title>One Small Change · Research Figure Studio</title>
+<meta name="description" content="Research Figure Studio · 29 seconds. 从一篇论文到一张可以亲手修改的框架图。">
+<meta property="og:title" content="One Small Change · Research Figure Studio">
+<meta property="og:image" content="https://mengyangnb.github.io/Research-Figure-Studio/cover.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#050505;color:white;font:15px/1.4 system-ui,sans-serif}
+main{display:grid;place-items:center;height:100vh;height:100dvh;overflow:hidden}
+video{display:block;width:100%;height:100%;min-height:0;object-fit:contain}
+button,a{color:#fff;background:#171719d9;text-decoration:none;border:1px solid #ffffff38;cursor:pointer;border-radius:100px;padding:10px 17px;line-height:1.3;font:inherit;backdrop-filter:blur(16px)}
+#sound{position:fixed;right:max(15px,env(safe-area-inset-right));top:max(15px,env(safe-area-inset-top))}
+#play,#end{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);white-space:nowrap}
+#end:not([hidden]){display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center}
+#play,#again{background:white;color:#161619;font-weight:550}
+button:focus-visible,a:focus-visible{outline:3px solid #e95582;outline-offset:4px}
+@media(max-width:520px){#sound{font-size:13px}#end{width:90%}}
+</style>
+</head>
+<body>
+<main>
+<video id="film" aria-label="One Small Change — Research Figure Studio" src="one-small-change.mp4" poster="cover.png" controls playsinline preload="auto"></video>
+<button id="sound" hidden>开启声音</button>
+<button id="play" hidden>▶ 播放</button>
+<div id="end" hidden><button id="again">↻ 重播</button><a href="https://github.com/mengyangnb/Research-Figure-Studio#quick-start" id="try">试用编辑器 ↗</a></div>
+</main>
+<script>
+const byId=id=>document.getElementById(id), v=byId('film'), s=byId('sound'), p=byId('play'), end=byId('end');
+const en=new URLSearchParams(location.search).get('lang')==='en';
+if(en){ document.documentElement.lang='en'; s.textContent='Unmute';p.textContent='▶ Play';byId('again').textContent='↻ Replay';byId('try').textContent='Get the editor ↗';byId('try').href='https://github.com/mengyangnb/Research-Figure-Studio/blob/main/docs/English.md#quick-start' }
+const start=()=>{v.muted=false;v.play().catch(()=>{p.hidden=false})};
+s.onclick=start;p.onclick=start;
+byId('again').onclick=()=>{v.currentTime=0;start()};
+v.onplaying=()=>{p.hidden=true;end.hidden=true;s.hidden=!v.muted};
+v.onvolumechange=()=>{s.hidden=!v.muted||v.ended};
+v.onended=()=>{end.hidden=false;s.hidden=true};
+v.onerror=()=>{p.hidden=true;s.hidden=true;end.hidden=false;byId('again').hidden=true};
+v.play().catch(async()=>{v.muted=true;try{await v.play()}catch{p.hidden=false;s.hidden=true}});
+</script>
+</body>
+</html>
