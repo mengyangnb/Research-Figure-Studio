@@ -5,20 +5,22 @@
 
 <h1 align="center">Research Figure Studio</h1>
 
-<p align="center"><strong>Give Codex a paper. Get a figure you can edit down to a single cell.</strong></p>
+<p align="center"><strong>Give your agent a paper. Get a figure you can edit down to a single cell.</strong></p>
+
+<p align="center">Windows · macOS · Linux &nbsp; / &nbsp; Codex · Claude Code · WorkBuddy · Cursor · Gemini CLI · Copilot · OpenCode</p>
 
 <p align="center">
-  <a href="https://github.com/mengyangnb/Research-Figure-Studio/releases/tag/v2.0.0"><img alt="Release 2.0.0" src="https://img.shields.io/badge/release-v2.0.0-12665F"></a>
-  <a href="https://github.com/mengyangnb/Research-Figure-Studio/releases/download/v2.0.0/research-figure-studio.zip"><img alt="Codex Skill" src="https://img.shields.io/badge/Codex-Skill-223343"></a>
-  <a href="https://github.com/mengyangnb/Research-Figure-Studio/releases/download/v2.0.0/Research-Figure-Studio-Editor.zip"><img alt="Offline HTML editor" src="https://img.shields.io/badge/HTML-offline_editor-326D97"></a>
+  <a href="https://github.com/mengyangnb/Research-Figure-Studio/releases/tag/v2.1.0"><img alt="Release 2.1.0" src="https://img.shields.io/badge/release-v2.1.0-12665F"></a>
+  <a href="https://github.com/mengyangnb/Research-Figure-Studio/releases/download/v2.1.0/research-figure-studio.zip"><img alt="Agent Skill" src="https://img.shields.io/badge/Agent-Skill-223343"></a>
+  <a href="https://github.com/mengyangnb/Research-Figure-Studio/releases/download/v2.1.0/Research-Figure-Studio-Editor.zip"><img alt="Offline HTML editor" src="https://img.shields.io/badge/HTML-offline_editor-326D97"></a>
   <img alt="Python, SVG and PDF exports" src="https://img.shields.io/badge/export-Python_%C2%B7_SVG_%C2%B7_PDF-805C96">
 </p>
 
 <p align="center"><a href="#gallery">Gallery</a> &nbsp;·&nbsp; <a href="#quick-start">Quick start</a> &nbsp;·&nbsp; <a href="#editing">Editing</a> &nbsp;·&nbsp; <a href="#workflow">Workflow</a> &nbsp;·&nbsp; <a href="../README.md">中文</a></p>
 
 <p align="center">
-  <a href="https://github.com/mengyangnb/Research-Figure-Studio/releases/download/v2.0.0/Research-Figure-Studio-Editor.zip"><b>Download the editor and 7 examples</b></a> &nbsp; / &nbsp;
-  <a href="https://github.com/mengyangnb/Research-Figure-Studio/releases/download/v2.0.0/research-figure-studio.zip"><b>Get the Codex skill</b></a>
+  <a href="https://github.com/mengyangnb/Research-Figure-Studio/releases/download/v2.1.0/Research-Figure-Studio-Editor.zip"><b>Download the editor and 7 examples</b></a> &nbsp; / &nbsp;
+  <a href="https://github.com/mengyangnb/Research-Figure-Studio/releases/download/v2.1.0/research-figure-studio.zip"><b>Get the agent skill</b></a>
 </p>
 
 <p align="center">
@@ -73,21 +75,18 @@ All five diagrams are redraws based on public papers in [PaperBananaBench](https
 
 ### Try a local edit
 
-[Download the editor bundle](https://github.com/mengyangnb/Research-Figure-Studio/releases/download/v2.0.0/Research-Figure-Studio-Editor.zip). Open `离线编辑版/MeanPooling.html` in your browser. Double-click the third cell of the second row, change its color, then open **构图 → 同步对读** to trace the same cell across three layouts. Manual edits and exports work offline. The interface and detailed guides are in Chinese.
+[Download the editor bundle](https://github.com/mengyangnb/Research-Figure-Studio/releases/download/v2.1.0/Research-Figure-Studio-Editor.zip). Open `离线编辑版/MeanPooling.html` in your browser. Double-click the third cell of the second row, change its color, then open **构图 → 同步对读** to trace the same cell across three layouts. Manual edits and exports work offline. The interface and detailed guides are in Chinese.
 
 ### Draw from your paper
 
-Ask Codex to install the skill.
+[Download the skill ZIP](https://github.com/mengyangnb/Research-Figure-Studio/releases/download/v2.1.0/research-figure-studio.zip), also included in the editor bundle. For [WorkBuddy](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market), use **Skills → Add skill → Upload skill** with the small ZIP.
+
+For other tools, extract the skill. In the folder containing `SKILL.md`, double-click `Install-Windows.cmd` on Windows or run `python3 install.py` on macOS or Linux. Choose Claude Code (1), WorkBuddy (2), Codex (3), Cursor (4), Gemini CLI (5), GitHub Copilot (6), OpenCode (7), or the shared Agent Skills location (8). The installer backs up previous installs. It does not install Python dependencies. Use a file-enabled agent with Python 3.9+, [dependencies](../requirements.txt) and editable TrueType fonts.
+
+Start a fresh session and attach your manuscript. Invoke `/research-figure-studio` in [Claude Code](https://code.claude.com/docs/en/skills), `$research-figure-studio` in [Codex](https://developers.openai.com/codex/skills/), or ask your agent to use the skill by name.
 
 ```text
-Install skills/research-figure-studio from https://github.com/mengyangnb/Research-Figure-Studio.
-Check Python dependencies and embeddable fonts. Keep my existing figure projects.
-```
-
-For manual installation, extract the [skill archive](https://github.com/mengyangnb/Research-Figure-Studio/releases/download/v2.0.0/research-figure-studio.zip) into `~/.codex/skills/` so that `~/.codex/skills/research-figure-studio/SKILL.md` exists. The editor bundle already includes this archive. Start a fresh Codex session and attach your paper, plus any code, sample data or publication template you want to use.
-
-```text
-$research-figure-studio Read my manuscript and study how related papers depict
+Use research-figure-studio. Read my manuscript and study how related papers depict
 the core operation. Follow a concrete example from input to output. Show where
 my method changes the result. Check the code if available and label illustrative
 data. Deliver three layouts in one editable HTML, open the recommended one,
@@ -117,14 +116,16 @@ For a quick first pass, ask for one draft and skip multi-round review. To revise
 | Add a component | Search **组件** for 47 scientific graphics and 14 basic components. [Component sheet](../skills/research-figure-studio/references/materials.png) |
 | Prepare for print | Set shared styles in **全图样式**, then check column width in **投稿排版**. |
 
-For natural-language editing on macOS, open `双击启动.command` with Python 3.9+ and a local Codex installation signed in through ChatGPT. Load your HTML, select the objects and press Command-K.
+Open the HTML and choose **通用 Agent** for WorkBuddy or any chat assistant. Select an object, press Ctrl-K or Command-K and describe the change.
 
 ```text
 Remove the outlines from the selected modules and add a subtle shadow.
 Keep their positions unchanged.
 ```
 
-Review changes to any fields you edited manually. The launcher starts an independent request with the relevant selection context. It uses your Codex quota, requires no additional API key and does not inherit this chat.
+Press Enter, copy the task to your assistant and keep the dialog open. Paste or import the JSON reply. Preview the change before accepting it. Nothing is submitted automatically.
+
+For direct editing, extract the full bundle and keep `StartStudio.py` beside the launcher. Use `StartStudio.cmd` on Windows, `StartStudio.command` on macOS or `sh StartStudio.sh` on Linux. Choose a recent local Codex CLI (ChatGPT sign-in) or Claude Code CLI (Claude.ai sign-in). This requires Python 3.9+. Each submission uses the selected account’s quota and starts with the selection context, independent of your current chat. No additional API key is required.
 
 <a id="workflow"></a>
 

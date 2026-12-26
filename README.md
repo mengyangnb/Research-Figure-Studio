@@ -5,20 +5,22 @@
 
 <h1 align="center">Research Figure Studio</h1>
 
-<p align="center"><strong>给 Codex 一篇论文，拿回一张连单个格子都能改的框架图。</strong></p>
+<p align="center"><strong>给助手一篇论文，拿回一张连单个格子都能改的框架图。</strong></p>
+
+<p align="center">Windows · macOS · Linux &nbsp; / &nbsp; Codex · Claude Code · WorkBuddy · Cursor · Gemini CLI · Copilot · OpenCode</p>
 
 <p align="center">
-  <a href="https://github.com/mengyangnb/Research-Figure-Studio/releases/tag/v2.0.0"><img alt="Release 2.0.0" src="https://img.shields.io/badge/release-v2.0.0-12665F"></a>
-  <a href="https://github.com/mengyangnb/Research-Figure-Studio/releases/download/v2.0.0/research-figure-studio.zip"><img alt="Codex Skill" src="https://img.shields.io/badge/Codex-Skill-223343"></a>
-  <a href="https://github.com/mengyangnb/Research-Figure-Studio/releases/download/v2.0.0/Research-Figure-Studio-Editor.zip"><img alt="Offline HTML editor" src="https://img.shields.io/badge/HTML-offline_editor-326D97"></a>
+  <a href="https://github.com/mengyangnb/Research-Figure-Studio/releases/tag/v2.1.0"><img alt="Release 2.1.0" src="https://img.shields.io/badge/release-v2.1.0-12665F"></a>
+  <a href="https://github.com/mengyangnb/Research-Figure-Studio/releases/download/v2.1.0/research-figure-studio.zip"><img alt="Agent Skill" src="https://img.shields.io/badge/Agent-Skill-223343"></a>
+  <a href="https://github.com/mengyangnb/Research-Figure-Studio/releases/download/v2.1.0/Research-Figure-Studio-Editor.zip"><img alt="Offline HTML editor" src="https://img.shields.io/badge/HTML-offline_editor-326D97"></a>
   <img alt="Python, SVG and PDF exports" src="https://img.shields.io/badge/export-Python_%C2%B7_SVG_%C2%B7_PDF-805C96">
 </p>
 
 <p align="center"><a href="#gallery">效果展示</a> &nbsp;·&nbsp; <a href="#quick-start">快速开始</a> &nbsp;·&nbsp; <a href="#editing">编辑教程</a> &nbsp;·&nbsp; <a href="#workflow">工作原理</a> &nbsp;·&nbsp; <a href="docs/English.md">English</a></p>
 
 <p align="center">
-  <a href="https://github.com/mengyangnb/Research-Figure-Studio/releases/download/v2.0.0/Research-Figure-Studio-Editor.zip"><b>下载编辑器与 7 个示例</b></a> &nbsp; / &nbsp;
-  <a href="https://github.com/mengyangnb/Research-Figure-Studio/releases/download/v2.0.0/research-figure-studio.zip"><b>只安装 Codex Skill</b></a>
+  <a href="https://github.com/mengyangnb/Research-Figure-Studio/releases/download/v2.1.0/Research-Figure-Studio-Editor.zip"><b>下载编辑器与 7 个示例</b></a> &nbsp; / &nbsp;
+  <a href="https://github.com/mengyangnb/Research-Figure-Studio/releases/download/v2.1.0/research-figure-studio.zip"><b>下载通用 Skill</b></a>
 </p>
 
 <p align="center">
@@ -73,30 +75,41 @@
 
 ### 先用浏览器试一格
 
-[下载编辑器包](https://github.com/mengyangnb/Research-Figure-Studio/releases/download/v2.0.0/Research-Figure-Studio-Editor.zip)，解压后打开 `离线编辑版/MeanPooling.html`。双击左侧矩阵第 2 行第 3 格，换一个颜色。点 **构图 → 同步对读**，看看这个格子被提取到了哪一行。
+[下载编辑器包](https://github.com/mengyangnb/Research-Figure-Studio/releases/download/v2.1.0/Research-Figure-Studio-Editor.zip)，解压后打开 `离线编辑版/MeanPooling.html`。双击左侧矩阵第 2 行第 3 格，换一个颜色。点 **构图 → 同步对读**，看看这个格子被提取到了哪一行。
 
 离线手改和导出只需浏览器。包里已附带 Skill，使用自己的论文时再安装即可。
 
 ### 用自己的论文出图
 
-把下面这句话发给 Codex。
+下载 [通用 Skill](https://github.com/mengyangnb/Research-Figure-Studio/releases/download/v2.1.0/research-figure-studio.zip)。如果已经下载编辑器包，里面有同一份 ZIP。
 
-```text
-请从 https://github.com/mengyangnb/Research-Figure-Studio 安装 skills/research-figure-studio，
-检查 Python 依赖和可嵌入字体。升级时保留我已有的绘图工程。
-```
+| 你用的工具 | 怎么安装 | 新会话里怎么调用 |
+| --- | --- | --- |
+| [WorkBuddy](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market) | 在 **技能 → 添加技能 → 上传技能** 选择小包 `research-figure-studio.zip` | 附上论文，输入「用 research-figure-studio 画一张可编辑框架图」 |
+| [Claude Code](https://code.claude.com/docs/en/skills) | 解压小包，运行安装器，选 **1** | `/research-figure-studio` 后面加要求 |
+| [Codex](https://developers.openai.com/codex/skills/) | 运行安装器，选 **3** | `$research-figure-studio` 后面加要求 |
+| [Cursor](https://cursor.com/docs/context/skills) · [Gemini CLI](https://geminicli.com/docs/cli/skills/) · [Copilot](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference) · [OpenCode](https://opencode.ai/docs/skills/) | 运行安装器，依次对应 **4、5、6、7** | 在支持 Skills 的版本中选用该技能，或直接说出技能名 |
+
+**Windows** 解压后进入含 `SKILL.md` 的文件夹，双击 `Install-Windows.cmd`。**macOS / Linux** 在该文件夹运行 `python3 install.py`。安装器只复制选定工具的技能，升级时备份旧版。若只给某个项目安装，在解压出的技能目录运行 `python3 install.py --agent claude-code --project "项目根目录的完整路径"`。
 
 <details>
-<summary>手动安装与升级</summary>
+<summary>生成新图所需的环境和手动安装</summary>
 
-下载 [Skill 压缩包](https://github.com/mengyangnb/Research-Figure-Studio/releases/download/v2.0.0/research-figure-studio.zip)，把里面的 `research-figure-studio` 文件夹放进 `~/.codex/skills/`。确认 `~/.codex/skills/research-figure-studio/SKILL.md` 存在。生成新图需要 Python 3.9+、[构建依赖](requirements.txt)和可嵌入的 TrueType 字体。升级前备份自定义改动。
+绘图需要助手能读写项目文件、运行 Python 3.9+，以及可嵌入的静态 TrueType 字体。让助手在当前 Python 环境按技能目录的 [requirements.txt](requirements.txt) 安装依赖。Windows 可以在技能目录运行以下命令，不需要 WSL。
+
+```powershell
+py -3 -m pip install -r requirements.txt
+py -3 -X utf8 studio/build.py assets/selection.scene.json --out "试用 图/Figure.html" --proof --launcher "试用 图/StartStudio.cmd"
+```
+
+手动安装时将整个 `research-figure-studio` 文件夹放到工具的技能目录。Claude Code 用 `~/.claude/skills/`，Codex 用 `~/.agents/skills/`，安装器也能识别已有的 `~/.codex/skills/` 副本。Windows 的 `~` 指用户主目录。如果工具只允许对话，使用下方的通用 Agent 改图方式。
 
 </details>
 
-新开 Codex 会话，附上论文 PDF 或 LaTeX 工程。有实现代码、实测样本或投稿模板时可以一起提供。无需预先写图注。
+安装后新开会话，附上论文 PDF 或 LaTeX 工程。有实现代码、实测样本或投稿模板时可以一起提供。无需预先写图注。
 
 ```text
-$research-figure-studio 通读这篇论文，参考同领域前作的框架图。
+请用 research-figure-studio 通读这篇论文，参考同领域前作的框架图。
 选一个能从输入跟到输出的例子，把本文和常规方法的区别画在发生变化的位置。
 有源码时核对实现，区分实测与示意。把三种构图放在同一份 HTML 中，
 默认打开推荐稿，同时交付英文图注、独立 Python、SVG 和 PDF。
@@ -135,13 +148,19 @@ $research-figure-studio 通读这篇论文，参考同领域前作的框架图�
 
 ### 选中对象，用一句话改
 
-在 Mac 上双击编辑器包里的 `双击启动.command`。用文件夹按钮载入自己的 HTML，选中对象，按 `⌘ K`，输入修改要求。
+**直接打开 HTML** 就能给 WorkBuddy 等助手发改图任务。选中对象，在底部选 **通用 Agent**，按 `Ctrl+K` 或 `⌘K` 输入要求。
 
 ```text
 去掉这两个模块的边框，加一点浅灰阴影，保留我调过的位置。
 ```
 
-如果指令碰到已手调的字段，先预览差异，再决定是否采用。启动器需要 Python 3.9+ 和已用 ChatGPT 账号登录的本机 Codex。它会发起独立请求，使用账号额度，无需额外 API Key。当前聊天不会自动带入，提交前请核对选区和上下文。
+1. 回车，点 **复制任务** 发给助手，也可以下载 JSON。保留当前弹窗。
+2. 粘贴助手返回的 JSON，或点 **打开回复文件**。
+3. 点 **预览修改** 对照前后差异，确认后再应用。可以整次撤销。
+
+**想直接在编辑器里提交？** 完整解压编辑器包，Windows 双击 `StartStudio.cmd`，macOS 双击 `StartStudio.command`，Linux 运行 `sh StartStudio.sh`。请保留旁边的 `StartStudio.py`。启动器需要 Python 3.9+，也可以直接运行 `py -3 StartStudio.py` 或 `python3 StartStudio.py`。
+
+用文件夹按钮打开自己的 HTML，在底部选择已登录的 **Codex CLI** 或 **Claude Code CLI**，选中对象后输入要求并回车。需使用支持相关参数的新版 CLI 和 ChatGPT 或 Claude.ai 登录。编辑器发起独立请求，消耗所选账户额度，无需另填 API Key。选区包含标签、样式和位置，点击选区名可核对。手调字段若有冲突，会先显示差异。其他助手目前使用上面的文件或剪贴板交换。[查看接入细节](skills/research-figure-studio/references/connected-editor.md)
 
 <a id="workflow"></a>
 
